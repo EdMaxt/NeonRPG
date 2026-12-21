@@ -17,6 +17,8 @@
 const CONFIG = {
   // Ruta a los datos del juego (puede ajustarse para subdominios)
   gameDataPath: 'game_data.json',
+  // Cambiar al actualizar los JSON o la plantilla, para saltar la caché del navegador
+  dataVersion: '0.2.0-bg',
   // Plantilla PDF (incluida en el repositorio)
   templatePdf: 'template.pdf',
   // Número de slots para las secciones dinámicas
@@ -97,10 +99,16 @@ const AutoCalc = {
     const acInput = form.querySelector('[name="Armor"]');
     if (acInput) {
       const dexMod = AutoCalc.mod(getVal('Score DEX'));
-      let ac = 10 + dexMod;
+      const armorType = form.querySelector('[name="Armor Type"]')?.value || 'Unarmored';
+      // Base y tope de DEX según la tabla de armaduras (game_data.armor_types)
+      const armor = (appState.gameData?.armor_types || []).find(a => a.name === armorType)
+        || { base: 10, dex: true, dex_cap: null };
+      let ac = armor.base;
+      if (armor.dex) ac += armor.dex_cap == null ? dexMod : Math.min(dexMod, armor.dex_cap);
+
       const shield = form.querySelector('[name="Shield"]');
-      if (shield && shield.checked) ac += 2;
-      acInput.value = (ac < 0 ? ac : '+' + ac);
+      if (shield && shield.checked) ac += appState.gameData?.shield_bonus ?? 2;
+      acInput.value = ac;
     }
 
     const initInput = form.querySelector('[name="Initiative"]');
@@ -119,28 +127,36 @@ const AutoCalc = {
       hpInput.value = hp > 0 ? hp : 1;
     }
 
+    const spellcastingAbility = form.querySelector('[name="Spellcasting Ability"]')?.value || 'CHA';
+    const spellModValue = AutoCalc.mod(getVal('Score ' + spellcastingAbility));
+
     const spellAtk = form.querySelector('[name="Spell Attack Bonus"]');
     if (spellAtk) {
-      const chaMod = AutoCalc.mod(getVal('Score CHA'));
-      spellAtk.value = (chaMod + pb < 0 ? (chaMod + pb) : '+' + (chaMod + pb));
+      spellAtk.value = (spellModValue + pb < 0 ? (spellModValue + pb) : '+' + (spellModValue + pb));
     }
 
     const spellDC = form.querySelector('[name="Spell Save DC"]');
     if (spellDC) {
-      const chaMod = AutoCalc.mod(getVal('Score CHA'));
-      const dc = 8 + pb + chaMod;
-      spellDC.value = (dc < 0 ? dc : '+' + dc);
+      spellDC.value = 8 + pb + spellModValue; // una CD es un número absoluto, sin signo
     }
 
     const spellMod = form.querySelector('[name="Spellcasting Modifier"]');
     if (spellMod) {
-      const chaMod = AutoCalc.mod(getVal('Score CHA'));
-      spellMod.value = (chaMod < 0 ? chaMod : '+' + chaMod);
+      spellMod.value = (spellModValue < 0 ? spellModValue : '+' + spellModValue);
     }
 
     // Actualizar profBonusValue
     const pbEl = document.getElementById('profBonusValue');
     if (pbEl) pbEl.textContent = '+' + pb;
+
+    // Passive Perception = 10 + modificador de Perception (WIS + PB si es competente, 2×PB con Expertise)
+    const passivePerceptionEl = document.getElementById('passivePerceptionValue');
+    if (passivePerceptionEl) {
+      const isExp = !!form.querySelector('input[name="Skill Expertise"][value="Perception"]:checked');
+      const isProf = isExp || !!form.querySelector('input[name="Skill Proficiency"][value="Perception"]:checked');
+      const perception = AutoCalc.mod(getVal('Score WIS')) + (isExp ? 2 * pb : isProf ? pb : 0);
+      passivePerceptionEl.textContent = 10 + perception;
+    }
 
     // Actualizar HD Max
     updateHDMax(appState.gameData, document.getElementById('classSelect')?.value || '');
@@ -241,7 +257,11 @@ function getClassHitDie(className) {
   const data = appState.gameData;
   if (!data) return null;
   const cls = (data.classes || []).find(c => c.name === className);
-  return cls ? cls.hit_die : null;
+  if (!cls) return null;
+  // Extract number from hit_die (e.g., "D6" → 6)
+  const hitDieStr = cls.hit_die;
+  const match = hitDieStr.match(/\d+/);
+  return match ? parseInt(match[0], 10) : null;
 }
 
 /**
@@ -280,7 +300,7 @@ function updateHDMax(data, className) {
  */
 async function loadGameData() {
   try {
-    appState.gameData = await fetch(CONFIG.gameDataPath)
+    appState.gameData = await fetch(`${CONFIG.gameDataPath}?v=${CONFIG.dataVersion}`)
       .then(response => {
         if (!response.ok) {
           throw new Error(`Error HTTP: ${response.status}`);
@@ -295,7 +315,7 @@ async function loadGameData() {
 
     // Cargar Core Traits (opcional, no bloquea si falla)
     try {
-      appState.coreTraits = await fetch('neon_odyssey_core_traits.json')
+      appState.coreTraits = await fetch(`neon_odyssey_core_traits.json?v=${CONFIG.dataVersion}`)
         .then(response => {
           if (!response.ok) return null;
           return response.json();
@@ -308,8 +328,13 @@ async function loadGameData() {
     if (appState.gameData) {
       appState.loaded = true;
       initializeForm();
-      loadDraft();
       setupEventListeners();
+      loadDraft();
+      renderBackgroundInfo();
+      // Recalc AFTER loading draft to ensure auto-calculated values override loaded ones
+      if (appState.autoCalc) {
+        AutoCalc.recalc();
+      }
       calculateInitialStats();
       console.log('Game data loaded:', appState.gameData);
       if (appState.coreTraits) {
@@ -353,11 +378,6 @@ function initializeForm() {
 
   // Establece el tema inicial
   setTheme(appState.theme);
-
-  // Aplica el cálculo inicial
-  if (appState.autoCalc) {
-    AutoCalc.recalc();
-  }
 }
 
 /**
@@ -421,9 +441,9 @@ function saveDraft() {
     if (!data[cb.name]) data[cb.name] = [];
     data[cb.name].push(cb.value);
   });
-  // Campos de valor único
+  // Campos de valor único (EXCEPT HP Max, which is auto-calculated)
   form.querySelectorAll('input:not([type="checkbox"]), select:not([multiple]), textarea').forEach(el => {
-    if (el.name) data[el.name] = el.value;
+    if (el.name && el.name !== 'HP Max') data[el.name] = el.value;
   });
   // Multi-selects
   form.querySelectorAll('select[multiple]').forEach(el => {
@@ -482,6 +502,11 @@ function setupEventListeners() {
   if (homeworldSelect) {
     homeworldSelect.addEventListener('change', window.filterFeats);
     window.filterFeats();
+  }
+
+  const backgroundSelect = document.getElementById('backgroundSelect');
+  if (backgroundSelect) {
+    backgroundSelect.addEventListener('change', () => applyBackground(backgroundSelect.value));
   }
 
   // Cambio de subcase
@@ -601,6 +626,17 @@ function populateSelects(data) {
     subclassSelect.innerHTML = '<option value="">— Seleccionar clase primero —</option>';
   }
 
+  const backgroundSelect = document.getElementById('backgroundSelect');
+  if (backgroundSelect) {
+    backgroundSelect.innerHTML = '<option value="">— Seleccionar —</option>';
+    (data.backgrounds || []).forEach(b => {
+      const opt = document.createElement('option');
+      opt.value = b.name;
+      opt.textContent = b.name;
+      backgroundSelect.appendChild(opt);
+    });
+  }
+
   if (speciesSelect) {
     speciesSelect.innerHTML = '<option value="">— Seleccionar —</option>';
     (data.species || []).forEach(s => {
@@ -616,7 +652,7 @@ function populateSelects(data) {
     (data.worlds || []).forEach(w => {
       const opt = document.createElement('option');
       opt.value = w.name;
-      const tagText = (w.tags || []).join(', ');
+      const tagText = (w.aspects || []).join(', ');
       opt.textContent = `${w.name} (${tagText})`;
       homeworldSelect.appendChild(opt);
     });
@@ -624,7 +660,7 @@ function populateSelects(data) {
 
   if (armorTypeSelect) {
     armorTypeSelect.innerHTML = '<option value="">— Seleccionar —</option>';
-    (data.armorTypes || []).forEach(a => {
+    (data.armor_types || []).forEach(a => {
       const opt = document.createElement('option');
       opt.value = a.name;
       opt.textContent = a.name;
@@ -645,7 +681,7 @@ function populateFeats(data) {
   if (!checkboxTable) return;
 
   checkboxTable.innerHTML = '';
-  (data.homeworld_feats || []).forEach(feat => {
+  (data.origin_feats || []).forEach(feat => {
     const label = document.createElement('label');
     label.className = 'checkbox-label';
     label.title = feat.prerequisite || '';
@@ -789,6 +825,12 @@ function populateSkills(data) {
   const skillsContainer = document.querySelector('#section-skills .grid-3');
   if (!skillsContainer || !classSelect) return;
 
+  // Conserva lo marcado al regenerar (p. ej. al cambiar de clase)
+  const wasChecked = (name) => new Set(Array.from(
+    skillsContainer.querySelectorAll(`input[name="${name}"]:checked`), (cb) => cb.value));
+  const prevProf = wasChecked('Skill Proficiency');
+  const prevExp = wasChecked('Skill Expertise');
+
   skillsContainer.innerHTML = '';
   const selectedClass = classSelect.value;
   const classProf = data.class_proficiencies && data.class_proficiencies[selectedClass];
@@ -806,13 +848,29 @@ function populateSkills(data) {
     cb.type = 'checkbox';
     cb.name = 'Skill Proficiency';
     cb.value = skill;
-    cb.checked = false; // Nunca auto-selecciona
+    cb.checked = prevProf.has(skill); // Nunca auto-selecciona
     const span = document.createElement('span');
     span.className = 'cb-text';
     span.textContent = skill;
     label.appendChild(cb);
     label.appendChild(span);
-    skillsContainer.appendChild(label);
+
+    const expLabel = document.createElement('label');
+    expLabel.className = 'skill-expertise';
+    expLabel.title = `Expertise en ${skill} (doble Proficiency Bonus)`;
+    const expCb = document.createElement('input');
+    expCb.type = 'checkbox';
+    expCb.name = 'Skill Expertise';
+    expCb.value = skill;
+    expCb.checked = prevExp.has(skill);
+    expLabel.appendChild(expCb);
+    expLabel.appendChild(document.createTextNode('Exp'));
+
+    const row = document.createElement('div');
+    row.className = 'skill-row';
+    row.appendChild(label);
+    row.appendChild(expLabel);
+    skillsContainer.appendChild(row);
   });
 }
 
@@ -853,6 +911,74 @@ function applyClassProficiencies() {
   }
 }
 
+// ============================================================
+// BACKGROUNDS (v0.2)
+// ============================================================
+
+/** Lo que marcó automáticamente el último background, para poder deshacerlo al cambiar */
+const backgroundApplied = { skills: [], feats: [], tools: [] };
+
+const findBackground = (name) => (appState.gameData?.backgrounds || []).find(b => b.name === name);
+
+/**
+ * Muestra feat, skills, herramienta y equipo del background seleccionado
+ */
+function renderBackgroundInfo() {
+  const info = document.getElementById('backgroundInfo');
+  const bg = findBackground(document.getElementById('backgroundSelect')?.value);
+  if (!info) return;
+  if (!bg) {
+    info.innerHTML = '';
+    info.classList.remove('visible');
+    return;
+  }
+  const skills = bg.skills_fixed ? bg.skill_options.join(', ')
+    : `Elige ${bg.skill_choose}: ${bg.skill_options.join(', ')}`;
+  const rows = [
+    ['Feat', bg.feat],
+    ['Skills', skills],
+    ['Tool', bg.tool],
+    ['Equipo (A)', bg.equipment_a],
+    ['Equipo (B)', bg.equipment_b],
+  ].filter(([, v]) => v);
+  info.innerHTML = `<strong>${sanitizeHtml(bg.name)}</strong>\n` + rows
+    .map(([k, v]) => `<span class="hw-detail">${sanitizeHtml(k)}: ${sanitizeHtml(v)}</span>`).join('\n');
+  info.classList.add('visible');
+}
+
+/**
+ * Aplica el background: marca las skills fijas, el feat (si no hay que elegir) y la
+ * herramienta fija. Lo que haya que elegir queda indicado en el panel de info.
+ */
+function applyBackground(name) {
+  const form = document.getElementById('sheetForm');
+  const setCb = (group, value, checked) => {
+    const cb = form.querySelector(`input[name="${group}"][value="${escapeAttr(value)}"]`);
+    if (cb) cb.checked = checked;
+    return !!cb;
+  };
+
+  // Deshace lo que marcó el background anterior
+  backgroundApplied.skills.forEach(s => setCb('Skill Proficiency', s, false));
+  backgroundApplied.feats.forEach(f => setCb('Feats and Professions', f, false));
+  backgroundApplied.tools.forEach(t => setCb('Tool Proficiencies', t, false));
+  Object.keys(backgroundApplied).forEach(k => { backgroundApplied[k] = []; });
+
+  const bg = findBackground(name);
+  if (bg) {
+    const mark = (group, value, list) => {
+      const cb = form.querySelector(`input[name="${group}"][value="${escapeAttr(value)}"]`);
+      if (cb && !cb.checked) { cb.checked = true; list.push(value); }
+    };
+    if (bg.skills_fixed) bg.skill_options.forEach(s => mark('Skill Proficiency', s, backgroundApplied.skills));
+    if (bg.feat_options.length === 1) mark('Feats and Professions', bg.feat_options[0], backgroundApplied.feats);
+    if (bg.tool_fixed) mark('Tool Proficiencies', bg.tool_fixed, backgroundApplied.tools);
+  }
+
+  renderBackgroundInfo();
+  AutoCalc.recalc();
+}
+
 /**
  * Aplica Core Traits cuando se selecciona una clase
  * @param {string} className - Nombre de la clase
@@ -865,7 +991,12 @@ function applyCoreTraits(className) {
 
   if (traits.Weapon_Proficiencies) autoProficiencies('Weapon', traits.Weapon_Proficiencies, isWeaponAllowed);
   if (traits.Tool_Proficiencies) autoProficiencies('Tool', traits.Tool_Proficiencies);
-  if (traits.Armor_Training) autoProficiencies('Armor', traits.Armor_Training);
+  // Armor Proficiency 1-4 = Light, Medium, Heavy, Shields (mismo orden que la hoja PDF)
+  const training = (traits.Armor_Training || '').toLowerCase();
+  ['light', 'medium', 'heavy', 'shield'].forEach((kind, i) => {
+    const cb = document.querySelector(`input[name="Armor Proficiency ${i + 1}"]`);
+    if (cb) cb.checked = training.includes(kind);
+  });
   fillFirstAttacksWithEquipment(traits);
 }
 
@@ -876,40 +1007,46 @@ function applyCoreTraits(className) {
  * @param {function} customMatcher - Función personalizada de matching (opcional)
  */
 function autoProficiencies(type, proficiencies, customMatcher) {
-  const checkboxes = document.querySelectorAll(`input[name="${type} Proficiency"]`);
+  const checkboxes = document.querySelectorAll(`input[name="${type} Proficiencies"]`);
   if (!checkboxes.length) return;
 
   checkboxes.forEach(cb => {
     if (customMatcher) {
       cb.checked = customMatcher(cb.value, proficiencies);
     } else {
-      // Para Tool y Armor: simple substring match
-      const profList = proficiencies.split(/,\s*or\s+/).map(t => t.trim());
-      cb.checked = profList.some(t => cb.value.includes(t) || t.includes(cb.value));
+      // Herramientas: solo las que la clase da fijas. Las de "Choose X or Y" o
+      // "one type of ... of your choice" las elige el jugador.
+      const fixed = proficiencies
+        .split(/,\s*(?:and\s+)?/)
+        .map(t => t.trim())
+        .filter(t => t && !/^choose\b|\bone (type|kind)\b|\bof your choice\b/i.test(t));
+      cb.checked = fixed.some(t => t === cb.value);
     }
   });
 }
 
 /**
- * Matcher personalizado para armas
+ * Matcher de armas a partir del texto "Weapon Proficiencies" de la clase, p. ej.
+ * "Simple weapons, and Martial weapons that have the Finesse or Light property"
  */
 function isWeaponAllowed(weapon, proficiencies) {
   const prof = proficiencies.toLowerCase();
   const allowSimple = prof.includes('simple');
   const allowMartial = prof.includes('martial');
+  // Propiedades exigidas a las armas marciales ("that have the X or Y property")
+  const req = prof.match(/martial weapons that have the (.+?) propert/);
+  const martialProps = req ? req[1].split(/\s+or\s+|,\s*/).map(p => p.trim()).filter(Boolean) : null;
 
   if (weapon === 'Simple weapons') return allowSimple;
-  if (weapon === 'Martial weapons') return allowMartial;
+  if (weapon === 'Martial weapons') return allowMartial && !martialProps;
 
-  // Armas simples típicas
-  const simpleWeapons = ['Combat Baton', 'Combat Knife', 'Combat Staff', 'Hatchet',
-    'Hook Blade', 'Power Cudgel', 'Shock Sap', 'Throwing Blade', 'Light Laser Pistol',
-    'Light Pistol', 'Laser Carbine'];
-
-  if (allowSimple && simpleWeapons.includes(weapon)) return true;
-  if (allowMartial) return true; // Si permite martial, permite todo
-
-  return false;
+  const w = appState.gameData?.weapons || {};
+  if ([...(w.simple_melee || []), ...(w.simple_ranged || [])].includes(weapon)) return allowSimple;
+  if (![...(w.martial_melee || []), ...(w.martial_ranged || [])].includes(weapon)) return false;
+  if (!allowMartial) return false;
+  if (!martialProps) return true;
+  const props = (appState.gameData?.weapon_properties?.[weapon] || []).map(p => p.toLowerCase());
+  return martialProps.some(mp => props.some(p => p === mp || p.startsWith(mp + ' (')));
 }
 
 /**
@@ -1016,6 +1153,7 @@ function addAttackSlot(index, appendBtn = false) {
       <label>Bonus<input type="text" name="Attack Bonus${suffix}" placeholder="+0"></label>
       <label>Damage<input type="text" name="Attack Damage${suffix}" placeholder="1d8"></label>
       <label>Notes<input type="text" name="Attack Notes${suffix}" placeholder="Notas"></label>
+      <label>Ammo<input type="text" name="Attack Ammo${suffix}" placeholder="—"></label>
       <button type="button" class="btn-small" onclick="this.parentElement.parentElement.remove(); return false;">✕ Clear</button>
     </div>
   `;
@@ -1087,10 +1225,13 @@ function createAddButton(container, type, maxItems) {
   btn.type = 'button';
   btn.className = 'btn-secondary';
   btn.textContent = btnText;
+  const nameBase = isAttack ? 'Attack Name' : 'Faction';
   btn.addEventListener('click', () => {
     const count = container.querySelectorAll(rowClass).length;
     if (count < maxItems) {
-      addFn(count);
+      let index = 0;
+      while (container.querySelector(`[name="${nameBase}${pdfSuffix(index)}"]`)) index++;
+      addFn(index);
     } else {
       showToast(`Máximo ${maxItems} ${type}`, 'warning');
     }
@@ -1204,7 +1345,7 @@ function matchesHomeworld(prereq, homeworldTags) {
 
   const cleanPrereq = prereq.replace(/\s+Homeworld$/i, '');
   const requiredTags = cleanPrereq
-    .split(/\s+or\s+|,\s*/)
+    .split(/,?\s+or\s+|,\s*/)
     .map(tag => tag.trim())
     .filter(tag => tag.length > 0);
 
@@ -1243,7 +1384,7 @@ function setupFeatsFilter() {
     const w = worlds.find(x => x.name === selected);
     if (!w) return;
 
-    const homeworldTags = w.tags || [];
+    const homeworldTags = w.aspects || [];
     const featLabels = featsContainer.querySelectorAll('.checkbox-label');
     let visibleCount = 0;
 
@@ -1256,7 +1397,7 @@ function setupFeatsFilter() {
 
     if (homeworldInfo) {
       let html = `<strong>${sanitizeHtml(w.name)}</strong>\n`;
-      html += `<span class="hw-tags">${sanitizeHtml((w.tags || []).join(' · '))}</span>\n`;
+      html += `<span class="hw-tags">${sanitizeHtml((w.aspects || []).join(' · '))}</span>\n`;
       html += `<span class="hw-detail">Homeworld of: ${sanitizeHtml(w.homeworld_of || '')}</span>\n`;
       if (w.faction) {
         html += `<span class="hw-detail">Faction: ${sanitizeHtml(w.faction)}</span>\n`;
@@ -1345,17 +1486,7 @@ function exportCharacter() {
   const form = document.getElementById('sheetForm');
   if (!form) return;
 
-  const data = {};
-  const formData = new FormData(form);
-  for (const [key, value] of formData.entries()) {
-    const checkbox = form.querySelector(`[name="${escapeAttr(key)}"]`);
-    if (checkbox && checkbox.type === 'checkbox') {
-      data[key] = checkbox.checked;
-    } else {
-      data[key] = value;
-    }
-  }
-
+  const data = collectFormValues(form);
   const charName = form.querySelector('[name="Character Name"]')?.value || CONFIG.defaultCharName;
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
@@ -1383,20 +1514,58 @@ function importCharacter(file) {
       }
 
       const form = document.getElementById('sheetForm');
-      for (const [key, value] of Object.entries(data)) {
-        const checkbox = form.querySelector(`[name="${escapeAttr(key)}"]`);
-        if (checkbox && checkbox.type === 'checkbox') {
-          checkbox.checked = !!value;
-        } else if (checkbox) {
-          checkbox.value = value;
-        } else {
-          const input = form.querySelector(`[name="${escapeAttr(key)}"]`);
-          if (input) {
-            input.value = value;
-          }
+
+      // Clase y homeworld primero: regeneran subclases, skills y feats disponibles
+      for (const key of ['Class', 'Homeworld']) {
+        const sel = form.querySelector(`[name="${key}"]`);
+        if (sel && data[key] !== undefined) {
+          sel.value = data[key];
+          sel.dispatchEvent(new Event('change', { bubbles: true }));
         }
       }
 
+      // Vacía y renumbera las filas dinámicas existentes (el cambio de clase acaba de
+      // auto-llenar ataques) para que los nombres coincidan con los del JSON
+      [['#attacks-container .attack-row', pdfSuffix], ['#factions-container .faction-row', pdfSuffix],
+        ['#spells-container .spell-row', (k) => ` ${k + 1}`]].forEach(([selector, key]) => {
+        form.querySelectorAll(selector).forEach((row, k) => {
+          row.querySelectorAll('[name]').forEach((el) => {
+            el.name = el.name.replace(/ \d+$/, '') + key(k);
+            el.value = '';
+          });
+        });
+      });
+
+      // Crea las filas dinámicas que hagan falta
+      const rowsNeeded = (re) => Object.keys(data).reduce((max, k) => {
+        const m = k.match(re);
+        return m ? Math.max(max, (m[1] ? parseInt(m[1], 10) : 0) + 1) : max;
+      }, 0);
+      const ensureRows = (selector, needed, add) => {
+        let have = form.querySelectorAll(selector).length;
+        while (have < needed) { add(have); have++; }
+      };
+      ensureRows('#attacks-container .attack-row', rowsNeeded(/^Attack Name(?: (\d+))?$/), addAttackSlot);
+      ensureRows('#factions-container .faction-row', rowsNeeded(/^Faction(?: (\d+))?$/), addFactionSlot);
+      ensureRows('#spells-container .spell-row', rowsNeeded(/^Spell Name (\d+)$/) - 1, () => addSpellSlot());
+
+      // Los checkboxes que no aparezcan en el JSON quedan desmarcados
+      form.querySelectorAll('input[type="checkbox"]').forEach((cb) => { cb.checked = false; });
+      for (const [key, value] of Object.entries(data)) {
+        const els = form.querySelectorAll(`[name="${escapeAttr(key)}"]`);
+        // El formato antiguo guardaba un booleano por grupo, sin decir qué casillas: se ignora
+        if (!Array.isArray(value) && els.length > 1 && els[0].type === 'checkbox') continue;
+        els.forEach((el) => {
+          if (el.type === 'checkbox') {
+            el.checked = Array.isArray(value) ? value.includes(el.value) : !!value;
+          } else if (el.name !== 'Class' && el.name !== 'Homeworld') {
+            el.value = value;
+          }
+        });
+      }
+
+      Object.keys(backgroundApplied).forEach(k => { backgroundApplied[k] = []; });
+      renderBackgroundInfo();
       showToast('Personaje importado correctamente.');
       AutoCalc.recalc();
     } catch (err) {
@@ -1431,6 +1600,162 @@ function showToast(message) {
 }
 
 // Generación de PDF usando pdf-lib (acceso directo desde el botón)
+// ============================================================
+// MAPEO FORMULARIO -> PLANTILLA PDF (hoja v0.2)
+// Los nombres de campo de la plantilla son posicionales: "Score STR 1" es DEX,
+// "Skill 1" es el modificador de Acrobatics, etc. Ver Neon_Odyssey_reference.
+// ============================================================
+
+const PDF_ABILITIES = ['STR', 'DEX', 'CON', 'INT', 'WIS', 'CHA'];
+const PDF_SKILLS = [
+  ['Acrobatics', 'DEX'], ['Animal Handling', 'WIS'], ['Arcana', 'INT'], ['Athletics', 'STR'],
+  ['Computers', 'INT'], ['Deception', 'CHA'], ['History', 'INT'], ['Insight', 'WIS'],
+  ['Intimidation', 'CHA'], ['Investigation', 'INT'], ['Medicine', 'WIS'], ['Nature', 'INT'],
+  ['Perception', 'WIS'], ['Performance', 'CHA'], ['Persuasion', 'CHA'], ['Religion', 'INT'],
+  ['Sleight of Hand', 'DEX'], ['Stealth', 'DEX'], ['Survival', 'WIS'], ['Technology', 'INT'],
+];
+// Fila visual de skill -> número del campo de texto "Skill N" (0 = "Skill")
+const PDF_SKILL_MOD_FIELDS = [1, 0, 3, 2, 5, 4, 9, 6, 10, 7, 11, 8, 15, 12, 16, 13, 17, 14, 19, 18];
+// Fila visual de conjuro -> número de los campos "Spell * N"
+const PDF_SPELL_ROWS = [1, 2, 3, 4, 5, 7, 6, 8, 9, 13, 11, 15, 10, 14, 12, 16, 17, 21, 19, 23, 18, 22, 20, 24, 25, 29, 27, 31, 26, 30, 28, 32];
+const PDF_SPELL_FIELDS = ['Name', 'Level', 'Casting Time', 'Range', 'Features', 'School', 'Notes', 'Page'];
+const PDF_ATTACK_ROWS = 10;
+const PDF_FACTION_ROWS = 12;
+const PDF_CASTING_ABILITY = { INT: 'Spellcasting Ability 1', WIS: 'Spellcasting Ability 2', CHA: 'Spellcasting Ability 3' };
+
+const pdfSuffix = (n) => (n === 0 ? '' : ` ${n}`);
+const signed = (n) => (n >= 0 ? '+' : '') + n;
+
+/**
+ * Recopila los valores del formulario. Los checkboxes se agrupan en arrays por nombre.
+ * Las filas dinámicas (ataques, facciones, conjuros) se renumeran en orden de pantalla,
+ * para que borrar una fila no deje huecos ni nombres duplicados.
+ */
+function collectFormValues(form) {
+  const values = {};
+  const rowSets = [
+    { selector: '#attacks-container .attack-row', key: (k) => pdfSuffix(k) },
+    { selector: '#factions-container .faction-row', key: (k) => pdfSuffix(k) },
+    { selector: '#spells-container .spell-row', key: (k) => ` ${k + 1}` },
+  ];
+  const inRows = new Set();
+  for (const { selector, key } of rowSets) {
+    let k = 0;
+    for (const row of form.querySelectorAll(selector)) {
+      const inputs = Array.from(row.querySelectorAll('[name]'));
+      inputs.forEach((el) => inRows.add(el));
+      if (!inputs.some((el) => el.value.trim() !== '')) continue;
+      inputs.forEach((el) => { values[el.name.replace(/ \d+$/, '') + key(k)] = el.value; });
+      k++;
+    }
+  }
+
+  for (const el of form.elements) {
+    if (!el.name || inRows.has(el)) continue;
+    if (el.type === 'checkbox') {
+      if (el.checked) (values[el.name] = values[el.name] || []).push(el.value);
+    } else if (el.type === 'radio') {
+      if (el.checked) values[el.name] = el.value;
+    } else if (el.type === 'select-multiple') {
+      values[el.name] = Array.from(el.selectedOptions, (o) => o.value);
+    } else if (el.type !== 'file') {
+      values[el.name] = el.value;
+    }
+  }
+  return values;
+}
+
+/**
+ * Traduce los valores del formulario a { nombreCampoPDF: string | boolean }.
+ */
+function buildPdfValues(v) {
+  const out = {};
+  const text = (k) => (v[k] ?? '').toString().trim();
+  const checked = (k) => Array.isArray(v[k]) && v[k].length > 0;
+  const list = (k) => (Array.isArray(v[k]) ? v[k] : []).join(', ');
+
+  ['Character Name', 'Player', 'Class', 'Subclass', 'Species', 'Homeworld', 'Level', 'XP',
+    'Size', 'Speed', 'Armor', 'Initiative', 'HP Max', 'HP Temp', 'HD Max', 'HD Spent',
+    'Resistances', 'Equipment',
+    'Spell Attack Bonus', 'Spell Save DC', 'Spellcasting Modifier'].forEach((k) => { out[k] = text(k); });
+
+  // La hoja v0.2 no tiene casilla de Background: va como primera línea de Features and Traits
+  out['Features and Traits'] = [text('Background') && `Background: ${text('Background')}`, text('Features and Traits')]
+    .filter(Boolean).join('\n');
+
+  const pb = AutoCalc.proficiency(parseInt(v.Level, 10) || 1);
+  const mods = {};
+  PDF_ABILITIES.forEach((ab, i) => {
+    const score = parseInt(v[`Score ${ab}`], 10);
+    mods[ab] = Number.isNaN(score) ? 0 : AutoCalc.mod(score);
+    out[`Score STR${pdfSuffix(i)}`] = text(`Score ${ab}`);
+    out[`Mod STR${pdfSuffix(i)}`] = Number.isNaN(score) ? '' : signed(mods[ab]);
+    out[`Save STR${pdfSuffix(i)}`] = text(`Save ${ab}`);
+    out[`Ability Save${pdfSuffix(i)}`] = checked(`Ability Save ${ab}`);
+  });
+  out['Score STR 6'] = signed(pb);
+
+  const prof = v['Skill Proficiency'] || [];
+  const exp = v['Skill Expertise'] || [];
+  PDF_SKILLS.forEach(([name, ab], i) => {
+    const isExp = exp.includes(name);
+    const isProf = isExp || prof.includes(name);
+    const mod = mods[ab] + (isExp ? 2 * pb : isProf ? pb : 0);
+    out[`Skills${pdfSuffix(i)}`] = isProf;
+    out[`Skills ${20 + i}`] = isExp;
+    out[`Skill${pdfSuffix(PDF_SKILL_MOD_FIELDS[i])}`] = signed(mod);
+    if (name === 'Perception') out['Score STR 7'] = String(10 + mod);
+  });
+
+  for (let i = 0; i < PDF_ATTACK_ROWS; i++) {
+    const s = pdfSuffix(i);
+    out[`Attack Name${s}`] = text(`Attack Name${s}`);
+    out[`Attack Bonus${s}`] = text(`Attack Bonus${s}`);
+    out[`Attack Damage${s}`] = text(`Attack Damage${s}`);
+    out[`Attack Notes${s}`] = text(`Attack Notes${s}`);
+    out[`Attack Notes ${10 + i}`] = text(`Attack Ammo${s}`);
+  }
+  for (let i = 0; i < PDF_FACTION_ROWS; i++) {
+    out[`Faction${pdfSuffix(i)}`] = text(`Faction${pdfSuffix(i)}`);
+    out[`Faction Score${pdfSuffix(i)}`] = text(`Faction Score${pdfSuffix(i)}`);
+  }
+  for (let i = 0; i < 6; i++) {
+    out[`Magic Item${pdfSuffix(i)}`] = text(`Magic Item${pdfSuffix(i)}`);
+    out[`Magic Item Attunement ${i + 1}`] = checked(`Magic Item Attunement ${i + 1}`);
+  }
+  for (let i = 1; i <= 4; i++) out[`Armor Proficiency ${i}`] = checked(`Armor Proficiency ${i}`);
+
+  // Una categoría completa se resume ("Simple weapons") para que quepa en la línea del PDF
+  const chosen = new Set(v['Weapon Proficiencies'] || []);
+  const W = appState.gameData?.weapons || {};
+  const weaponText = [['Simple weapons', ['simple_melee', 'simple_ranged']], ['Martial weapons', ['martial_melee', 'martial_ranged']]]
+    .flatMap(([label, keys]) => {
+      const all = keys.flatMap((k) => W[k] || []);
+      if (all.length && all.every((n) => chosen.has(n))) return [label];
+      return all.filter((n) => chosen.has(n));
+    });
+  out['Weapon Proficiencies'] = weaponText.join(', ');
+  out['Tool Proficiencies'] = list('Tool Proficiencies');
+  out['Languages'] = list('Languages');
+  out['Feats and Professions'] = list('Feats and Professions');
+  // En la hoja v0.2 la caja grande de notas se llama "Feats and Professions 1";
+  // "Notes" es el rombo de créditos.
+  out['Feats and Professions 1'] = [text('Notes'), text('Skill') && `Skills: ${text('Skill')}`]
+    .filter(Boolean).join('\n\n');
+  // Caja "Galactic Notes & Lifestyle"; "Notes" es el rombo de créditos dentro de ella
+  out['Lifestyle'] = [text('Lifestyle') && `Lifestyle: ${text('Lifestyle')}`, text('Galactic Notes')]
+    .filter(Boolean).join('\n');
+  out['Notes'] = text('Credits');
+
+  PDF_SPELL_ROWS.forEach((fieldNo, row) => {
+    PDF_SPELL_FIELDS.forEach((f) => { out[`Spell ${f} ${fieldNo}`] = text(`Spell ${f} ${row + 1}`); });
+  });
+  const casting = text('Spellcasting Ability');
+  Object.entries(PDF_CASTING_ABILITY).forEach(([ab, field]) => { out[field] = casting === ab; });
+
+  return out;
+}
+
 async function generatePDF() {
   const form = document.getElementById('sheetForm');
   if (!form) {
@@ -1438,27 +1763,14 @@ async function generatePDF() {
     return;
   }
 
-  // 1) Recopila los valores del formulario (checkboxes agrupados por nombre)
-  const values = {};
-  for (const el of form.elements) {
-    if (!el.name) continue;
-    if (el.type === 'checkbox') {
-      if (el.checked) {
-        (values[el.name] = values[el.name] || []).push(el.value);
-      }
-    } else if (el.type === 'radio') {
-      if (el.checked) values[el.name] = el.value;
-    } else if (el.type === 'select-multiple') {
-      values[el.name] = Array.from(el.selectedOptions, (o) => o.value);
-    } else {
-      values[el.name] = el.value;
-    }
-  }
+  // 1) Recopila los valores del formulario y los traduce a campos de la plantilla
+  const values = collectFormValues(form);
+  const pdfValues = buildPdfValues(values);
 
   // 2) Carga la plantilla PDF
   let templateBytes;
   try {
-    const res = await fetch(CONFIG.templatePdf);
+    const res = await fetch(`${CONFIG.templatePdf}?v=${CONFIG.dataVersion}`);
     if (!res.ok) throw new Error(`HTTP ${res.status} al cargar ${CONFIG.templatePdf}`);
     templateBytes = await res.arrayBuffer();
   } catch (err) {
@@ -1478,33 +1790,19 @@ async function generatePDF() {
     const formPdf = pdfDoc.getForm();
     const fields = formPdf.getFields();
 
-    // Mapeo de campos del formulario -> campos de la plantilla (excepciones)
-    const fieldMap = {
-      'Player': 'Player 1',
-      'Speed': 'Speed 1',
-      'Ability Save STR': 'Ability Save',
-    };
-
-    const fillField = (field, formName) => {
-      const raw = values[formName];
-      if (raw === undefined || raw === null) return;
-      if (field instanceof PDFLib.PDFCheckBox) {
-        const isChecked = Array.isArray(raw) ? raw.some(v => v === '/Yes' || v === 'true' || v === 'on' || v) : !!raw;
-        isChecked ? field.check() : field.uncheck();
-      } else if (field instanceof PDFLib.PDFTextField) {
-        const str = Array.isArray(raw) ? raw.join(', ') : String(raw);
-        if (str !== '') field.setText(str);
-      }
-    };
-
     for (const field of fields) {
-      const tmplName = field.getName();
-      if (!tmplName) continue;
-      // Busca el campo del formulario que corresponde a este campo de la plantilla
-      const formName = Object.keys(values).find(name => (fieldMap[name] || name) === tmplName);
-      if (!formName) continue; // campo de plantilla sin correspondiente en el formulario (herencia/legacy)
-      fillField(field, formName);
+      const value = pdfValues[field.getName()];
+      if (value === undefined) continue;
+      if (field instanceof PDFLib.PDFCheckBox) {
+        value ? field.check() : field.uncheck();
+      } else if (field instanceof PDFLib.PDFTextField && value !== '') {
+        // Los campos de una línea (p. ej. Resistances) no admiten saltos de línea
+        const str = field.isMultiline() ? String(value) : String(value).replace(/\s*\n+\s*/g, ', ');
+        field.setText(str);
+      }
     }
+    const missing = Object.keys(pdfValues).filter((n) => !fields.some((f) => f.getName() === n));
+    if (missing.length) console.warn('Campos sin destino en la plantilla PDF:', missing);
 
     // 4) Genera las apariencias (mejor esfuerzo; no rompe si falla)
     try {
@@ -1519,6 +1817,8 @@ async function generatePDF() {
     } catch (e) {
       console.warn('No se pudieron actualizar todas las apariencias:', e.message);
     }
+
+    if (document.getElementById('flattenPDF')?.checked) formPdf.flatten();
 
     // 5) Serializa el PDF (con updateFieldAppearances:false para evitar la
     //    actualización automática que falla con campos rich-text de la plantilla)

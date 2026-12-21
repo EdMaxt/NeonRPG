@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Neon Odyssey — Character Sheet Generator</title>
-    <link rel="stylesheet" href="static/style.css?v=2">
+    <link rel="stylesheet" href="static/style.css?v=5">
     <link rel="icon" href="static/assets/Neon Rain in the Cyberpunk City.png" type="image/png">
 </head>
 <body>
@@ -70,6 +70,12 @@
                             </select>
                         </label>
                         <div id="homeworldInfo" class="homeworld-info"></div>
+                        <label>Background
+                            <select name="Background" id="backgroundSelect">
+                                <option value="">— Seleccionar —</option>
+                            </select>
+                        </label>
+                        <div id="backgroundInfo" class="homeworld-info"></div>
                         <label>Level<input type="number" name="Level" placeholder="1" min="1" max="20"></label>
                         <div class="autocalc-badge" id="profBonusBadge" title="Proficiency Bonus — calculado desde el nivel">
                             <span class="ac-label">Proficiency Bonus</span>
@@ -153,6 +159,10 @@
                 <div class="section">
                     <div class="grid-3">
                     </div>
+                    <div class="autocalc-badge" id="passivePerceptionBadge" title="Passive Perception — 10 + Perception modifier" style="margin-top:12px;">
+                        <span class="ac-label">Passive Perception</span>
+                        <strong id="passivePerceptionValue">10</strong>
+                    </div>
                     <label style="margin-top:12px;display:block;">Skill Notes<input type="text" name="Skill" placeholder="Notas de habilidades"></label>
                 </div>
             </details>
@@ -221,6 +231,7 @@
                             <option value="">— Seleccionar —</option>
                         </select>
                     </label>
+                    <label>Credits<input type="text" name="Credits" placeholder="0 cr"></label>
                     <h4 style="margin-top:16px;">Armor Proficiencies</h4>
                     <div class="grid-2">
                         <label class="checkbox-label"><input type="checkbox" name="Armor Proficiency 1" value="/Yes"> Light</label>
@@ -293,6 +304,6 @@
 
     <!-- Scripts -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.11.0/pdf-lib.min.js"></script>
-    <script src="static/app.js?v=2"></script>
+    <script src="static/app.js?v=5"></script>
 </body>
 </html>

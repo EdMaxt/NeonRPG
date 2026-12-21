@@ -1,13 +1,13 @@
 {
   "_meta": {
-    "source": "Neon Odyssey Playtest v0.1.1",
+    "source": "Neon Odyssey Playtest v0.2.0",
     "books": [
       "Outrunners_Handbook_v0.1.1",
       "Overdrive_Expansion_v0.1.1",
       "Cosmic_Codex_v0.1.1"
     ],
     "extracted": "2026-10-25",
-    "note": "Worldspeaker is a Primalist subclass in v1.1 (was a class in v0.1.0). 13 classes total."
+    "note": "Worldspeaker is a Primalist subclass in v1.1 (was a class in v0.1.0). 13 classes total. | Actualizado a v0.2.0: core traits, Juggernaut skills, armas, aspects de mundos y Origin feats."
   },
   "classes": [
     {
@@ -566,7 +566,7 @@
   "worlds": [
     {
       "name": "Adonia",
-      "tags": [
+      "aspects": [
         "Idyllic",
         "Luminous"
       ],
@@ -575,7 +575,7 @@
     },
     {
       "name": "Astrovega",
-      "tags": [
+      "aspects": [
         "Oceanic",
         "Technological",
         "Toxic"
@@ -585,7 +585,7 @@
     },
     {
       "name": "Bortuun",
-      "tags": [
+      "aspects": [
         "Frigid",
         "Oceanic",
         "Rocky"
@@ -595,7 +595,7 @@
     },
     {
       "name": "Cabaret",
-      "tags": [
+      "aspects": [
         "Scorching",
         "Thrill"
       ],
@@ -604,7 +604,7 @@
     },
     {
       "name": "Caldoa",
-      "tags": [
+      "aspects": [
         "Oceanic",
         "Rocky",
         "Scorching",
@@ -615,7 +615,7 @@
     },
     {
       "name": "Cicero Prime",
-      "tags": [
+      "aspects": [
         "Instinct",
         "Rocky"
       ],
@@ -624,7 +624,7 @@
     },
     {
       "name": "Ferrox",
-      "tags": [
+      "aspects": [
         "Acidic",
         "Radioactive",
         "Rocky"
@@ -634,7 +634,7 @@
     },
     {
       "name": "Goro",
-      "tags": [
+      "aspects": [
         "Rocky",
         "Storming"
       ],
@@ -643,7 +643,7 @@
     },
     {
       "name": "K'Thar",
-      "tags": [
+      "aspects": [
         "Psychic",
         "Rocky",
         "Scorching"
@@ -653,7 +653,7 @@
     },
     {
       "name": "Kharabis",
-      "tags": [
+      "aspects": [
         "Eldritch",
         "Oceanic"
       ],
@@ -662,7 +662,7 @@
     },
     {
       "name": "Krayta",
-      "tags": [
+      "aspects": [
         "Harmonic",
         "Scorching",
         "Verdant"
@@ -672,7 +672,7 @@
     },
     {
       "name": "Lythora",
-      "tags": [
+      "aspects": [
         "Harmonic",
         "Luminous"
       ],
@@ -681,7 +681,7 @@
     },
     {
       "name": "Mavros",
-      "tags": [
+      "aspects": [
         "Psychic",
         "Rocky"
       ],
@@ -690,7 +690,7 @@
     },
     {
       "name": "Megadyne",
-      "tags": [
+      "aspects": [
         "Progress",
         "Technological"
       ],
@@ -699,7 +699,7 @@
     },
     {
       "name": "Morzebe",
-      "tags": [
+      "aspects": [
         "Acidic",
         "Radioactive",
         "Rocky"
@@ -709,7 +709,7 @@
     },
     {
       "name": "Neo-Edifex",
-      "tags": [
+      "aspects": [
         "Technological",
         "Toxic"
       ],
@@ -718,7 +718,7 @@
     },
     {
       "name": "Noxilus",
-      "tags": [
+      "aspects": [
         "Entropy",
         "Shadowy"
       ],
@@ -727,7 +727,7 @@
     },
     {
       "name": "Polygonia",
-      "tags": [
+      "aspects": [
         "Any"
       ],
       "homeworld_of": "Navili, Bitling",
@@ -735,7 +735,7 @@
     },
     {
       "name": "Prismara",
-      "tags": [
+      "aspects": [
         "Idyllic",
         "Luminous",
         "Oceanic"
@@ -745,7 +745,7 @@
     },
     {
       "name": "Sethreen",
-      "tags": [
+      "aspects": [
         "Toxic",
         "Verdant"
       ],
@@ -754,7 +754,7 @@
     },
     {
       "name": "Shensaati",
-      "tags": [
+      "aspects": [
         "Scorching",
         "Temporal"
       ],
@@ -763,16 +763,17 @@
     },
     {
       "name": "Sleema",
-      "tags": [
+      "aspects": [
         "Acidic",
-        "Toxic"
+        "Toxic",
+        "Verdant"
       ],
       "homeworld_of": "Nematoan, Greeble",
       "faction": "Cavalon Empire"
     },
     {
       "name": "Tibbulus",
-      "tags": [
+      "aspects": [
         "Acidic",
         "Airy"
       ],
@@ -781,7 +782,7 @@
     },
     {
       "name": "Titan IX",
-      "tags": [
+      "aspects": [
         "Rocky",
         "Space"
       ],
@@ -790,9 +791,10 @@
     },
     {
       "name": "Uthen",
-      "tags": [
+      "aspects": [
         "Idyllic",
         "Rocky",
+        "Starry",
         "Verdant"
       ],
       "homeworld_of": "—",
@@ -800,7 +802,7 @@
     },
     {
       "name": "Uulzoth",
-      "tags": [
+      "aspects": [
         "Eldritch",
         "Oceanic",
         "Temporal"
@@ -810,7 +812,7 @@
     },
     {
       "name": "Val'Shai",
-      "tags": [
+      "aspects": [
         "Psychic",
         "Shadowy"
       ],
@@ -819,7 +821,7 @@
     },
     {
       "name": "Viridar",
-      "tags": [
+      "aspects": [
         "Toxic",
         "Verdant"
       ],
@@ -828,7 +830,7 @@
     },
     {
       "name": "Vulx",
-      "tags": [
+      "aspects": [
         "Deathly",
         "Verdant"
       ],
@@ -837,7 +839,7 @@
     },
     {
       "name": "Zartoga",
-      "tags": [
+      "aspects": [
         "Space",
         "Storming"
       ],
@@ -858,64 +860,6 @@
     "Saurok Dynasty",
     "Solar Federation",
     "Void Dominium"
-  ],
-  "homeworld_feats": [
-    {
-      "name": "Adamant Origin",
-      "prerequisite": "Rocky Homeworld"
-    },
-    {
-      "name": "Airy Origin",
-      "prerequisite": "Airy Homeworld"
-    },
-    {
-      "name": "Aquatic Origin",
-      "prerequisite": "Oceanic Homeworld"
-    },
-    {
-      "name": "Blazing Origin",
-      "prerequisite": "Scorching Homeworld"
-    },
-    {
-      "name": "Brilliant Origin",
-      "prerequisite": "Luminous or Starry Homeworld"
-    },
-    {
-      "name": "Corrosive Origin",
-      "prerequisite": "Acidic, Radioactive, or Toxic Homeworld"
-    },
-    {
-      "name": "Cosmic Origin",
-      "prerequisite": "Starry or Temporal Homeworld"
-    },
-    {
-      "name": "Discordant Origin",
-      "prerequisite": "Discordant Homeworld"
-    },
-    {
-      "name": "Flourishing Origin",
-      "prerequisite": "Harmonic, Idyllic, or Verdant Homeworld"
-    },
-    {
-      "name": "Frozen Origin",
-      "prerequisite": "Frigid Homeworld"
-    },
-    {
-      "name": "Mind Origin",
-      "prerequisite": "Psychic Homeworld"
-    },
-    {
-      "name": "Space Origin",
-      "prerequisite": "Space Homeworld"
-    },
-    {
-      "name": "Technologic Origin",
-      "prerequisite": "Technological Homeworld"
-    },
-    {
-      "name": "Tenebrous Origin",
-      "prerequisite": "Shadowy or Deathly Homeworld"
-    }
   ],
   "languages": [
     "Common",
@@ -1028,22 +972,19 @@
       "Combat Staff",
       "Hatchet",
       "Hook Blade",
-      "Power Cudgel",
-      "Shock Sap",
       "Shock Knuckles",
-      "Throwing Hammer",
-      "Throwing Spear",
+      "Shock Sap",
       "Vibro Claw",
       "Vibro Spear"
     ],
     "simple_ranged": [
-      "Throwing Blade",
       "Laser Carbine",
       "Light Laser Pistol",
       "Light Pistol",
       "Heavy Laser Pistol",
       "Heavy Pistol",
-      "Submachine Gun"
+      "Submachine Gun",
+      "Throwing Blade"
     ],
     "martial_melee": [
       "Breaker Axe",
@@ -1056,7 +997,6 @@
       "Filament Whip",
       "Mag Flail",
       "Nano-Edge Spear",
-      "Pole Axe",
       "Power Fist",
       "Power Glaive",
       "Quickblade",
@@ -1066,14 +1006,15 @@
     ],
     "martial_ranged": [
       "Assault Rifle",
+      "Blast Pistol",
       "Breach Rifle",
-      "Pulse Cannon",
       "Hand Cannon",
       "Heavy Laser Rifle",
       "Laser Rifle",
       "Light Machine Gun",
       "Plasma Pistol",
       "Plasma Rifle",
+      "Pulse Cannon",
       "Repeating Laser",
       "Scatterblast",
       "Shotgun",
@@ -1087,19 +1028,21 @@
     "Chef's Utensils",
     "Chemist's Supplies",
     "Construction Tools",
-    "Crafter's Tools",
     "Electronics Tools",
     "Engineer's Tools",
+    "Forger's Kit",
+    "Game Set",
+    "Infiltrator's Kit",
     "Jewelry Tools",
     "Mechanic's Tools",
-    "Medical Tools",
     "Musician's Instrument",
     "Navigation Tools",
     "Pharma Kit",
-    "Smith's Tools",
+    "Polymer-Molding Tools",
     "Spiking Deck",
-    "Tinker's Tools",
-    "Veterinarian Tools"
+    "Surveying Tools",
+    "Textile Tools",
+    "Toxin Kit"
   ],
   "lifestyles": [
     "Poor",
@@ -1297,8 +1240,8 @@
       "saves_note": "",
       "skill_choose": 2,
       "skill_options": [
+        "Acrobatics",
         "Athletics",
-        "History",
         "Intimidation",
         "Medicine",
         "Perception",
@@ -1451,5 +1394,950 @@
       "dex_cap": null
     }
   ],
-  "shield_bonus": 2
+  "shield_bonus": 2,
+  "origin_feats": [
+    {
+      "name": "Adamant Origin",
+      "category": "Origin (Homeworld)",
+      "prerequisite": "Rocky Homeworld"
+    },
+    {
+      "name": "Airy Origin",
+      "category": "Origin (Homeworld)",
+      "prerequisite": "Airy or Storming Homeworld"
+    },
+    {
+      "name": "Aquatic Origin",
+      "category": "Origin (Homeworld)",
+      "prerequisite": "Oceanic Homeworld"
+    },
+    {
+      "name": "Awakened Mind Origin",
+      "category": "Origin (Homeworld)",
+      "prerequisite": "Eldritch or Psychic Homeworld"
+    },
+    {
+      "name": "Blazing Origin",
+      "category": "Origin (Homeworld)",
+      "prerequisite": "Scorching Homeworld"
+    },
+    {
+      "name": "Brilliant Origin",
+      "category": "Origin (Homeworld)",
+      "prerequisite": "Luminous or Starry Homeworld"
+    },
+    {
+      "name": "Cataloger",
+      "category": "Origin",
+      "prerequisite": null
+    },
+    {
+      "name": "Compelling Artist",
+      "category": "Origin",
+      "prerequisite": null
+    },
+    {
+      "name": "Con Artist",
+      "category": "Origin",
+      "prerequisite": null
+    },
+    {
+      "name": "Corrosive Origin",
+      "category": "Origin (Homeworld)",
+      "prerequisite": "Acidic, Radioactive, or Toxic Homeworld"
+    },
+    {
+      "name": "Cosmic Origin",
+      "category": "Origin (Homeworld)",
+      "prerequisite": "Starry or Temporal Homeworld"
+    },
+    {
+      "name": "Diagnostician",
+      "category": "Origin",
+      "prerequisite": null
+    },
+    {
+      "name": "Diligent",
+      "category": "Origin",
+      "prerequisite": null
+    },
+    {
+      "name": "Disciplined",
+      "category": "Origin",
+      "prerequisite": null
+    },
+    {
+      "name": "Discordant Origin",
+      "category": "Origin (Homeworld)",
+      "prerequisite": "Entropy, Instinct, Progress, or Thrill Homeworld"
+    },
+    {
+      "name": "Flourishing Origin",
+      "category": "Origin (Homeworld)",
+      "prerequisite": "Harmonic, Idyllic, or Verdant Homeworld"
+    },
+    {
+      "name": "Frozen Origin",
+      "category": "Origin (Homeworld)",
+      "prerequisite": "Frigid Homeworld"
+    },
+    {
+      "name": "Hardened Mechanic",
+      "category": "Origin",
+      "prerequisite": null
+    },
+    {
+      "name": "High-Stakes Negotiator",
+      "category": "Origin",
+      "prerequisite": null
+    },
+    {
+      "name": "Hypertech Initiate",
+      "category": "Origin",
+      "prerequisite": null,
+      "repeatable": true
+    },
+    {
+      "name": "Influential",
+      "category": "Origin",
+      "prerequisite": null
+    },
+    {
+      "name": "Market Sense",
+      "category": "Origin",
+      "prerequisite": null
+    },
+    {
+      "name": "Mystic Initiate",
+      "category": "Origin",
+      "prerequisite": null,
+      "repeatable": true
+    },
+    {
+      "name": "Obfuscation Protocol",
+      "category": "Origin",
+      "prerequisite": null
+    },
+    {
+      "name": "Quick Wits",
+      "category": "Origin",
+      "prerequisite": null
+    },
+    {
+      "name": "Rigorous Study",
+      "category": "Origin",
+      "prerequisite": null
+    },
+    {
+      "name": "Rugged",
+      "category": "Origin",
+      "prerequisite": null
+    },
+    {
+      "name": "Saboteur",
+      "category": "Origin",
+      "prerequisite": null
+    },
+    {
+      "name": "Scrounger",
+      "category": "Origin",
+      "prerequisite": null
+    },
+    {
+      "name": "Sharp Watcher",
+      "category": "Origin",
+      "prerequisite": null
+    },
+    {
+      "name": "Shrewd Communicator",
+      "category": "Origin",
+      "prerequisite": null
+    },
+    {
+      "name": "Sleuth",
+      "category": "Origin",
+      "prerequisite": null
+    },
+    {
+      "name": "Solidarity",
+      "category": "Origin",
+      "prerequisite": null
+    },
+    {
+      "name": "Space Jockey",
+      "category": "Origin",
+      "prerequisite": null
+    },
+    {
+      "name": "Space Origin",
+      "category": "Origin (Homeworld)",
+      "prerequisite": "Space Homeworld"
+    },
+    {
+      "name": "Technologic Origin",
+      "category": "Origin (Homeworld)",
+      "prerequisite": "Progress or Technological Homeworld"
+    },
+    {
+      "name": "Tech Savvy",
+      "category": "Origin",
+      "prerequisite": null
+    },
+    {
+      "name": "Telekinetic Talent",
+      "category": "Origin",
+      "prerequisite": null
+    },
+    {
+      "name": "Telepathic Talent",
+      "category": "Origin",
+      "prerequisite": null
+    },
+    {
+      "name": "Tenebrous Origin",
+      "category": "Origin (Homeworld)",
+      "prerequisite": "Deathly, Harmonic, or Shadowy Homeworld"
+    },
+    {
+      "name": "Trailblazer",
+      "category": "Origin",
+      "prerequisite": null
+    },
+    {
+      "name": "Urban Guide",
+      "category": "Origin",
+      "prerequisite": null
+    },
+    {
+      "name": "Zero Gravity Expert",
+      "category": "Origin",
+      "prerequisite": null
+    }
+  ],
+  "weapon_properties": {
+    "Combat Baton": [
+      "Light",
+      "Powered (1d6)"
+    ],
+    "Combat Knife": [
+      "Finesse",
+      "Light",
+      "Powered (1d6)",
+      "Thrown (Range 20/60)"
+    ],
+    "Combat Staff": [
+      "Powered (1d8; 1d10)",
+      "Versatile (1d8)"
+    ],
+    "Hatchet": [
+      "Light",
+      "Powered (1d8)",
+      "Thrown (Range 20/60)"
+    ],
+    "Hook Blade": [
+      "Light",
+      "Powered (1d6)"
+    ],
+    "Shock Knuckles": [
+      "Light",
+      "Powered (1d8 Lightning)",
+      "Pummel"
+    ],
+    "Shock Sap": [
+      "Powered (1d8; 1d10 Lightning)",
+      "Versatile (1d8)"
+    ],
+    "Vibro Claw": [
+      "Finesse",
+      "Light",
+      "Powered (1d6)",
+      "Pummel"
+    ],
+    "Vibro Spear": [
+      "Powered (1d8; 1d10)",
+      "Thrown (Range 20/60)",
+      "Versatile (1d8)"
+    ],
+    "Laser Carbine": [
+      "Ammunition (Range 150/600; Power Cell)",
+      "Burst",
+      "Reload (25 shots)",
+      "Versatile (1d8)"
+    ],
+    "Light Laser Pistol": [
+      "Ammunition (Range 80/320; Power Cell)",
+      "Close Quarters",
+      "Light",
+      "Reload (50 shots)"
+    ],
+    "Light Pistol": [
+      "Ammunition (Range 80/320; Bullets)",
+      "Close Quarters",
+      "Light",
+      "Reload (15 shots)"
+    ],
+    "Heavy Laser Pistol": [
+      "Ammunition (Range 50/200; Power Cell)",
+      "Close Quarters",
+      "Reload (25 shots)"
+    ],
+    "Heavy Pistol": [
+      "Ammunition (Range 50/200; Bullets)",
+      "Close Quarters",
+      "Reload (10 shots)"
+    ],
+    "Submachine Gun": [
+      "Ammunition (Range 150/600; Bullets)",
+      "Burst",
+      "Reload (25 shots)",
+      "Versatile (1d8)"
+    ],
+    "Throwing Blade": [
+      "Finesse",
+      "Thrown (Range 20/60)"
+    ],
+    "Breaker Axe": [
+      "Heavy",
+      "Powered (2d8)",
+      "Two-Handed"
+    ],
+    "Breaker Sword": [
+      "Heavy",
+      "Powered (2d8)",
+      "Two-Handed"
+    ],
+    "Combat Axe": [
+      "Powered (1d10; 1d12)",
+      "Versatile (1d10)"
+    ],
+    "Combat Sword": [
+      "Powered (1d10; 1d12)",
+      "Versatile (1d10)"
+    ],
+    "Combat Hammer": [
+      "Powered (1d10; 1d12)",
+      "Versatile (1d10)"
+    ],
+    "Concussion Maul": [
+      "Heavy",
+      "Powered (2d8 Thunder)",
+      "Two-Handed"
+    ],
+    "Dueling Blade": [
+      "Finesse",
+      "Powered (1d10)"
+    ],
+    "Filament Whip": [
+      "Finesse",
+      "Powered (1d6 Fire)",
+      "Reach"
+    ],
+    "Mag Flail": [
+      "Powered (1d10)"
+    ],
+    "Nano-Edge Spear": [
+      "Powered (1d10; 1d12)",
+      "Thrown (Range 20/60)",
+      "Versatile (1d10)"
+    ],
+    "Power Fist": [
+      "Heavy",
+      "Powered (1d10)",
+      "Pummel"
+    ],
+    "Power Glaive": [
+      "Heavy",
+      "Powered (1d12)",
+      "Reach",
+      "Two-Handed"
+    ],
+    "Quickblade": [
+      "Finesse",
+      "Light",
+      "Powered (1d8)"
+    ],
+    "Saber": [
+      "Finesse",
+      "Light",
+      "Powered (1d8)"
+    ],
+    "Vibro Pike": [
+      "Heavy",
+      "Powered (1d12)",
+      "Reach",
+      "Two-Handed"
+    ],
+    "Shock Lance": [
+      "Heavy",
+      "Powered (1d12 Lightning)",
+      "Reach",
+      "Two-Handed (unless mounted)"
+    ],
+    "Assault Rifle": [
+      "Ammunition (Range 200/800; Bullets)",
+      "Burst",
+      "Heavy",
+      "Reload (25 shots)",
+      "Two-Handed"
+    ],
+    "Blast Pistol": [
+      "Ammunition (Range 60/240; Power Cell)",
+      "Close Quarters",
+      "Light",
+      "Reload (25 shots)"
+    ],
+    "Breach Rifle": [
+      "Ammunition (Range 80/320; Shells)",
+      "Braced",
+      "Burst",
+      "Heavy",
+      "Reload (20 shots)",
+      "Two-Handed"
+    ],
+    "Hand Cannon": [
+      "Ammunition (Range 20/80; Shells)",
+      "Braced",
+      "Heavy",
+      "Reload (5 shots)"
+    ],
+    "Heavy Laser Rifle": [
+      "Ammunition (Range 300/1,200; Power Cell)",
+      "Heavy",
+      "Loading",
+      "Reload (5 shots)",
+      "Two-Handed"
+    ],
+    "Laser Rifle": [
+      "Ammunition (Range 200/800; Power Cell)",
+      "Burst",
+      "Heavy",
+      "Reload (25 shots)",
+      "Two-Handed"
+    ],
+    "Light Machine Gun": [
+      "Ammunition (Range 200/800; Bullets)",
+      "Burst",
+      "Finesse",
+      "Heavy",
+      "Reload (20 shots)",
+      "Two-Handed"
+    ],
+    "Plasma Pistol": [
+      "Ammunition (Range 80/320; Power Cell)",
+      "Close Quarters",
+      "Light",
+      "Reload (25 shots)"
+    ],
+    "Plasma Rifle": [
+      "Ammunition (Range 200/800; Power Cell)",
+      "Heavy",
+      "Reload (15 shots)",
+      "Two-Handed"
+    ],
+    "Pulse Cannon": [
+      "Ammunition (Range 20/80; Power Cell)",
+      "Braced",
+      "Heavy",
+      "Reload (5 shots)"
+    ],
+    "Repeating Laser": [
+      "Ammunition (Range 200/800; Power Cell)",
+      "Burst",
+      "Finesse",
+      "Heavy",
+      "Reload (20 shots)",
+      "Two-Handed"
+    ],
+    "Scatterblast": [
+      "Ammunition (Range 60/240; Power Cell)",
+      "Close Quarters",
+      "Finesse",
+      "Reload (10 shots)",
+      "Scatter (15 ft.)"
+    ],
+    "Shotgun": [
+      "Ammunition (Range 60/240; Shells)",
+      "Close Quarters",
+      "Finesse",
+      "Reload (10 shots)",
+      "Scatter (15 ft.)"
+    ],
+    "Sniper Rifle": [
+      "Ammunition (Range 300/1,200; Bullets)",
+      "Heavy",
+      "Loading",
+      "Two-Handed"
+    ]
+  },
+  "tool_categories": {
+    "Crafter's Tools": [
+      "Artist's Supplies",
+      "Brewing Supplies",
+      "Chef's Utensils",
+      "Chemist's Supplies",
+      "Construction Tools",
+      "Electronics Tools",
+      "Engineer's Tools",
+      "Jewelry Tools",
+      "Mechanic's Tools",
+      "Polymer-Molding Tools",
+      "Surveying Tools",
+      "Textile Tools"
+    ],
+    "Other Tools": [
+      "Bypass Tools",
+      "Forger's Kit",
+      "Game Set",
+      "Infiltrator's Kit",
+      "Musician's Instrument",
+      "Navigation Tools",
+      "Pharma Kit",
+      "Spiking Deck",
+      "Toxin Kit"
+    ]
+  },
+  "backgrounds": [
+    {
+      "name": "Adherent",
+      "feat": "Choose Mystic Initiate (Oracle) or Solidarity",
+      "feat_options": [
+        "Mystic Initiate",
+        "Solidarity"
+      ],
+      "skills": "Choose two from Arcana, Insight, or Religion",
+      "skill_options": [
+        "Arcana",
+        "Insight",
+        "Religion"
+      ],
+      "skill_choose": 2,
+      "tool": "Choose one kind of Crafter's Tools (see the Equipment section)",
+      "equipment_a": "Crafter's Tools (same as above), Cosmic Symbol, Data Chip, Datapad (philosophy or prayers), $975",
+      "equipment_b": "$2,500",
+      "skills_fixed": false,
+      "tool_fixed": null
+    },
+    {
+      "name": "Agent",
+      "feat": "Obfuscation Protocol",
+      "feat_options": [
+        "Obfuscation Protocol"
+      ],
+      "skills": "Choose two from Acrobatics, Deception, or Stealth",
+      "skill_options": [
+        "Acrobatics",
+        "Deception",
+        "Stealth"
+      ],
+      "skill_choose": 2,
+      "tool": "Choose Bypass Tools or Infiltrator's Kit",
+      "equipment_a": "Bypass Tools or Infiltrator's Kit (same as above), Camera, Designer Clothes",
+      "equipment_b": "$2,500",
+      "skills_fixed": false,
+      "tool_fixed": null
+    },
+    {
+      "name": "Archivist",
+      "feat": "Cataloger",
+      "feat_options": [
+        "Cataloger"
+      ],
+      "skills": "Choose two from Arcana, Computers, or History",
+      "skill_options": [
+        "Arcana",
+        "Computers",
+        "History"
+      ],
+      "skill_choose": 2,
+      "tool": "Forger's Kit",
+      "equipment_a": "Forger's Kit, Camera, Data Chip, Datapad (history), Trench Coat, $825",
+      "equipment_b": "$2,500",
+      "skills_fixed": false,
+      "tool_fixed": "Forger's Kit"
+    },
+    {
+      "name": "Aristocrat",
+      "feat": "Influential",
+      "feat_options": [
+        "Influential"
+      ],
+      "skills": "History and Persuasion",
+      "skill_options": [
+        "History",
+        "Persuasion"
+      ],
+      "skill_choose": 2,
+      "tool": "Choose one kind of Game Set (see the Equipment section)",
+      "equipment_a": "Game Set (same as above), Designer Clothes, Fragrance, Personal Communicator, $35",
+      "equipment_b": "$2,500",
+      "skills_fixed": true,
+      "tool_fixed": null
+    },
+    {
+      "name": "Artist",
+      "feat": "Compelling Artist",
+      "feat_options": [
+        "Compelling Artist"
+      ],
+      "skills": "Perception and Performance",
+      "skill_options": [
+        "Perception",
+        "Performance"
+      ],
+      "skill_choose": 2,
+      "tool": "Choose one kind of Crafter's Tools or Musician's Instrument (see the Equipment section)",
+      "equipment_a": "Crafter's Tools or Musician's Instrument (same as above), 2 Belt Packs, 3 Bottles, Camera, Datapad, Omni Pen, Stationery, $775",
+      "equipment_b": "$2,500",
+      "skills_fixed": true,
+      "tool_fixed": null
+    },
+    {
+      "name": "Caretaker",
+      "feat": "Diagnostician",
+      "feat_options": [
+        "Diagnostician"
+      ],
+      "skills": "Choose two from Animal Handling, Insight, or Medicine",
+      "skill_options": [
+        "Animal Handling",
+        "Insight",
+        "Medicine"
+      ],
+      "skill_choose": 2,
+      "tool": "Pharma Kit",
+      "equipment_a": "Pharma Kit, Datapad (anatomy, psychology, or robotics), Med Pack, Scanner, Thermal Blanket, Trench Coat (lab coat), $195",
+      "equipment_b": "$2,500",
+      "skills_fixed": false,
+      "tool_fixed": "Pharma Kit"
+    },
+    {
+      "name": "Corpo",
+      "feat": "Shrewd Communicator",
+      "feat_options": [
+        "Shrewd Communicator"
+      ],
+      "skills": "Choose two from Deception, Intimidation, or Persuasion",
+      "skill_options": [
+        "Deception",
+        "Intimidation",
+        "Persuasion"
+      ],
+      "skill_choose": 2,
+      "tool": "Choose Forger's Kit or one kind of Game Set (see the Equipment section)",
+      "equipment_a": "One tool (same as above), Camera, Data Chip, Datapad (reports), Designer Clothes, $125",
+      "equipment_b": "$2,500",
+      "skills_fixed": false,
+      "tool_fixed": null
+    },
+    {
+      "name": "Detective",
+      "feat": "Sleuth",
+      "feat_options": [
+        "Sleuth"
+      ],
+      "skills": "Choose two from Insight, Investigation, or Perception",
+      "skill_options": [
+        "Insight",
+        "Investigation",
+        "Perception"
+      ],
+      "skill_choose": 2,
+      "tool": "Bypass Tools",
+      "equipment_a": "Power Cell, Bypass Tools, Camera, Data Chip, Flashlight, Magnifying Lens, Tracker, Trench Coat, $65",
+      "equipment_b": "$2,500",
+      "skills_fixed": false,
+      "tool_fixed": "Bypass Tools"
+    },
+    {
+      "name": "Envoy",
+      "feat": "High-Stakes Negotiator",
+      "feat_options": [
+        "High-Stakes Negotiator"
+      ],
+      "skills": "Insight and Persuasion",
+      "skill_options": [
+        "Insight",
+        "Persuasion"
+      ],
+      "skill_choose": 2,
+      "tool": "Forger's Kit",
+      "equipment_a": "Forger's Kit, Camera, Datapad (etiquette), Designer Clothes, Disguise",
+      "equipment_b": "$2,500",
+      "skills_fixed": true,
+      "tool_fixed": "Forger's Kit"
+    },
+    {
+      "name": "Explorer",
+      "feat": "Trailblazer",
+      "feat_options": [
+        "Trailblazer"
+      ],
+      "skills": "Perception and Survival",
+      "skill_options": [
+        "Perception",
+        "Survival"
+      ],
+      "skill_choose": 2,
+      "tool": "Navigation Tools",
+      "equipment_a": "Combat Knife, Power Cell, Navigation Tools, Breath Mask, Lighter, Med Pack, Shelter Tent, Sleeping Bag, Spring Trap, Thermal Blanket, Trekking Clothes, $190",
+      "equipment_b": "$2,500",
+      "skills_fixed": true,
+      "tool_fixed": "Navigation Tools"
+    },
+    {
+      "name": "Greaser",
+      "feat": "Hardened Mechanic",
+      "feat_options": [
+        "Hardened Mechanic"
+      ],
+      "skills": "Athletics and Technology",
+      "skill_options": [
+        "Athletics",
+        "Technology"
+      ],
+      "skill_choose": 2,
+      "tool": "Choose one kind of Crafter's Tools (see the Equipment section)",
+      "equipment_a": "Power Cell, Crafter's Tools (same as above), Belt Pack, Datapad (design schematics), Flashlight, Holoprojector, Repair Parts (standard), Trekking Clothes, $370",
+      "equipment_b": "$2,500",
+      "skills_fixed": true,
+      "tool_fixed": null
+    },
+    {
+      "name": "Grifter",
+      "feat": "Con Artist",
+      "feat_options": [
+        "Con Artist"
+      ],
+      "skills": "Deception and Sleight of Hand",
+      "skill_options": [
+        "Deception",
+        "Sleight of Hand"
+      ],
+      "skill_choose": 2,
+      "tool": "Forger's Kit",
+      "equipment_a": "Forger's Kit, Datapad (notes on marks), Disguise, Holoprojector, Omni Pen, Stationery, Tracker, Trench Coat, $400",
+      "equipment_b": "$2,500",
+      "skills_fixed": true,
+      "tool_fixed": "Forger's Kit"
+    },
+    {
+      "name": "Laborer",
+      "feat": "Diligent",
+      "feat_options": [
+        "Diligent"
+      ],
+      "skills": "Athletics and Persuasion",
+      "skill_options": [
+        "Athletics",
+        "Persuasion"
+      ],
+      "skill_choose": 2,
+      "tool": "Choose one kind of Crafter's Tools (see the Equipment section)",
+      "equipment_a": "Crafter's Tools (same as above), Climbing Gear, Datapad (task list), Trekking Clothes",
+      "equipment_b": "$2,500",
+      "skills_fixed": true,
+      "tool_fixed": null
+    },
+    {
+      "name": "Mercenary",
+      "feat": "Sharp Watcher",
+      "feat_options": [
+        "Sharp Watcher"
+      ],
+      "skills": "Choose two from Athletics, Intimidation, or Persuasion",
+      "skill_options": [
+        "Athletics",
+        "Intimidation",
+        "Persuasion"
+      ],
+      "skill_choose": 2,
+      "tool": "Choose one kind of Game Set (see the Equipment section)",
+      "equipment_a": "Laser Carbine, 2 Power Cells, Game Set (same as above), Breath Mask, Flashlight, Med Pack, Trekking Clothes, $435",
+      "equipment_b": "$2,500",
+      "skills_fixed": false,
+      "tool_fixed": null
+    },
+    {
+      "name": "Outlaw",
+      "feat": "Quick Wits",
+      "feat_options": [
+        "Quick Wits"
+      ],
+      "skills": "Deception and Stealth",
+      "skill_options": [
+        "Deception",
+        "Stealth"
+      ],
+      "skill_choose": 2,
+      "tool": "Bypass Tools",
+      "equipment_a": "Bypass Tools, False ID (standard), Grapnel, Motion Sensor, Pry Bar, Smoke Grenade, Synth Line, Trekking Clothes, $125",
+      "equipment_b": "$2,500",
+      "skills_fixed": true,
+      "tool_fixed": "Bypass Tools"
+    },
+    {
+      "name": "Rebel",
+      "feat": "Saboteur",
+      "feat_options": [
+        "Saboteur"
+      ],
+      "skills": "Deception and Survival",
+      "skill_options": [
+        "Deception",
+        "Survival"
+      ],
+      "skill_choose": 2,
+      "tool": "Bypass Tools",
+      "equipment_a": "Power Cell, Bypass Tools, Disguise, Fuel Oil (2 flasks), Holoprojector, Lighter, 2 Smoke Grenades, Trekking Clothes, $35",
+      "equipment_b": "$2,500",
+      "skills_fixed": true,
+      "tool_fixed": "Bypass Tools"
+    },
+    {
+      "name": "Scavenger",
+      "feat": "Scrounger",
+      "feat_options": [
+        "Scrounger"
+      ],
+      "skills": "Perception and Survival",
+      "skill_options": [
+        "Perception",
+        "Survival"
+      ],
+      "skill_choose": 2,
+      "tool": "Choose one of Bypass Tools, Engineer's Tools, or Mechanic's Tools",
+      "equipment_a": "Hatchet, 2 Power Cells, One tool (same as above), Breath Mask, Camo Netting, Flashlight, Lighter, Pry Bar, Sleeping Bag, Thermal Blanket, Trekking Clothes, $65",
+      "equipment_b": "$2,500",
+      "skills_fixed": true,
+      "tool_fixed": null
+    },
+    {
+      "name": "Scientist",
+      "feat": "Rigorous Study",
+      "feat_options": [
+        "Rigorous Study"
+      ],
+      "skills": "Investigation and Medicine",
+      "skill_options": [
+        "Investigation",
+        "Medicine"
+      ],
+      "skill_choose": 2,
+      "tool": "The tool related to your Scientist Fixation (or choose your own)",
+      "equipment_a": "One tool (same as above), Camera, Data Chip, Datapad (field notes or research log), Trench Coat (lab coat), $125",
+      "equipment_b": "$2,500",
+      "skills_fixed": true,
+      "tool_fixed": null
+    },
+    {
+      "name": "Spacer",
+      "feat": "Space Jockey",
+      "feat_options": [
+        "Space Jockey"
+      ],
+      "skills": "Perception and Technology",
+      "skill_options": [
+        "Perception",
+        "Technology"
+      ],
+      "skill_choose": 2,
+      "tool": "Choose one from Engineer's Tools, Mechanic's Tools, or Navigation Tools",
+      "equipment_a": "One tool (same as above), Breath Mask, Canteen, Gas Canister, 2 Ration Pouches, Synth Line, Trekking Clothes, $480",
+      "equipment_b": "$2,500",
+      "skills_fixed": true,
+      "tool_fixed": null
+    },
+    {
+      "name": "Streetrunner",
+      "feat": "Urban Guide",
+      "feat_options": [
+        "Urban Guide"
+      ],
+      "skills": "Acrobatics and Stealth",
+      "skill_options": [
+        "Acrobatics",
+        "Stealth"
+      ],
+      "skill_choose": 2,
+      "tool": "Bypass Tools",
+      "equipment_a": "Combat Knife, 2 Power Cells, Bypass Tools, Flashlight, Pry Bar, 2 Ration Pouches, Sleeping Bag, $725",
+      "equipment_b": "$2,500",
+      "skills_fixed": true,
+      "tool_fixed": "Bypass Tools"
+    },
+    {
+      "name": "Survivalist",
+      "feat": "Rugged",
+      "feat_options": [
+        "Rugged"
+      ],
+      "skills": "Choose two from Animal Handling, Nature, or Survival",
+      "skill_options": [
+        "Animal Handling",
+        "Nature",
+        "Survival"
+      ],
+      "skill_choose": 2,
+      "tool": "Choose Navigation Tools or Pharma Kit",
+      "equipment_a": "Hatchet, Power Cell, One tool (same as above), Breath Mask, Gas Canister, Med Pack, 5 Ration Pouches, Shelter Tent, Sleeping Bag, Trekking Clothes, $540",
+      "equipment_b": "$2,500",
+      "skills_fixed": false,
+      "tool_fixed": null
+    },
+    {
+      "name": "Techie",
+      "feat": "Tech Savvy",
+      "feat_options": [
+        "Tech Savvy"
+      ],
+      "skills": "Choose two from Computers, Investigation, or Technology",
+      "skill_options": [
+        "Computers",
+        "Investigation",
+        "Technology"
+      ],
+      "skill_choose": 2,
+      "tool": "Choose one from Bypass Tools, Electronics Tools, Engineer's Tools, or Spiking Deck",
+      "equipment_a": "2 Power Cells, One tool (same as above), Camera, Datapad (diagnostics), Trench Coat, $200",
+      "equipment_b": "$2,500",
+      "skills_fixed": false,
+      "tool_fixed": null
+    },
+    {
+      "name": "Trader",
+      "feat": "Market Sense",
+      "feat_options": [
+        "Market Sense"
+      ],
+      "skills": "Insight and Persuasion",
+      "skill_options": [
+        "Insight",
+        "Persuasion"
+      ],
+      "skill_choose": 2,
+      "tool": "The tool related to your Favored Wares (or choose your own)",
+      "equipment_a": "One tool related to your Favored Wares (same as above), 2 Belt Packs, Camera, Datapad (trade ledger), Trekking Clothes, $740",
+      "equipment_b": "$2,500",
+      "skills_fixed": true,
+      "tool_fixed": null
+    },
+    {
+      "name": "Veteran",
+      "feat": "Disciplined",
+      "feat_options": [
+        "Disciplined"
+      ],
+      "skills": "Athletics and Survival",
+      "skill_options": [
+        "Athletics",
+        "Survival"
+      ],
+      "skill_choose": 2,
+      "tool": "Choose one kind of Game Set (see the Equipment section)",
+      "equipment_a": "Power Cudgel, Laser Carbine, 2 Power Cells, 2 Belt Packs, Game Set (same as above), Med Pack, Trekking Clothes",
+      "equipment_b": "$2,500",
+      "skills_fixed": true,
+      "tool_fixed": null
+    }
+  ]
 }
