@@ -1626,6 +1626,109 @@ const PDF_CASTING_ABILITY = { INT: 'Spellcasting Ability 1', WIS: 'Spellcasting 
 const pdfSuffix = (n) => (n === 0 ? '' : ` ${n}`);
 const signed = (n) => (n >= 0 ? '+' : '') + n;
 
+// Features and Traits (pág. 1) continúa en "Features and Traits 2" (pág. 4)
+const FEATURES_OVERFLOW = {
+  main: 'Features and Traits',
+  extra: 'Features and Traits 2',
+  fontSize: 9,
+  moreNote: '(continued on page 4)',
+  contNote: 'Features and Traits (cont.)',
+};
+
+/**
+ * Maqueta `text` en un campo multilínea con el mismo algoritmo que pdf-lib usa al
+ * dibujar la apariencia (layoutMultilineText, borde + 1pt de relleno), y devuelve
+ * cuántas líneas caben y cuántas ocupa cada párrafo.
+ */
+function measureMultiline(PDFLib, field, text, font, fontSize) {
+  const widget = field.acroField.getWidgets()[0];
+  const rect = widget.getRectangle();
+  const inset = (widget.getBorderStyle()?.getWidth() ?? 1) + 1;
+  const bounds = { x: inset, y: inset, width: rect.width - 2 * inset, height: rect.height - 2 * inset };
+  const layout = (t) =>
+    PDFLib.layoutMultilineText(t, { alignment: PDFLib.TextAlignment.Left, fontSize, font, bounds }).lines;
+  const all = layout(text);
+  const fit = all.findIndex((l) => l.y < bounds.y);
+  return { capacity: fit === -1 ? all.length : fit, total: all.length, layout };
+}
+
+/**
+ * Fija el tamaño de letra de un campo de texto. pdf-lib 1.11 no tiene setFontSize,
+ * así que se reescribe el operador "Tf" del /DA en el campo y en sus widgets
+ * (es lo que lee el generador de apariencias).
+ */
+function setFieldFontSize(PDFLib, field, fontSize) {
+  if (typeof field.setFontSize === 'function') {
+    field.setFontSize(fontSize);
+    return;
+  }
+  const DA = PDFLib.PDFName.of('DA');
+  const dicts = [field.acroField.dict, ...field.acroField.getWidgets().map((w) => w.dict)];
+  for (const dict of new Set(dicts)) {
+    const da = dict.lookup(DA);
+    const current = da ? da.decodeText?.() ?? da.asString?.() ?? '' : '';
+    const next = /[\d.]+\s+Tf/.test(current)
+      ? current.replace(/[\d.]+(\s+Tf)/, `${fontSize}$1`)
+      : `/Helv ${fontSize} Tf 0 g`;
+    dict.set(DA, PDFLib.PDFString.of(next));
+  }
+}
+
+/**
+ * Reparte Features and Traits entre la página 1 y la página 4 si no cabe.
+ * Corta por párrafos; si un párrafo queda a medias, lo parte por palabras.
+ * Modifica `pdfValues` y fija el tamaño de letra de ambos campos.
+ */
+function splitFeaturesOverflow(PDFLib, formPdf, font, pdfValues) {
+  const { main, extra, fontSize, moreNote, contNote } = FEATURES_OVERFLOW;
+  const text = pdfValues[main];
+  if (!text) return;
+  let mainField, extraField;
+  try {
+    mainField = formPdf.getTextField(main);
+    extraField = formPdf.getTextField(extra);
+  } catch {
+    return; // plantilla sin la página 4: se deja como estaba
+  }
+  setFieldFontSize(PDFLib, mainField, fontSize);
+  setFieldFontSize(PDFLib, extraField, fontSize);
+
+  const m = measureMultiline(PDFLib, mainField, text, font, fontSize);
+  if (m.total <= m.capacity) return;
+
+  const budget = m.capacity - 1; // una línea para la nota de continuación
+  const paragraphs = String(text).split('\n');
+  const head = [];
+  let used = 0;
+  let i = 0;
+  for (; i < paragraphs.length; i++) {
+    const lines = m.layout(paragraphs[i]);
+    if (used + lines.length <= budget) {
+      head.push(paragraphs[i]);
+      used += lines.length;
+      continue;
+    }
+    // Párrafo a medias: lo que cabe se queda en la pág. 1, el resto pasa a la pág. 4
+    const room = budget - used;
+    if (room > 0) {
+      const wordsFit = lines.slice(0, room).map((l) => l.text).join(' ').split(/\s+/).filter(Boolean).length;
+      const words = paragraphs[i].split(/\s+/).filter(Boolean);
+      head.push(words.slice(0, wordsFit).join(' '));
+      paragraphs[i] = words.slice(wordsFit).join(' ');
+    }
+    break;
+  }
+  const tail = paragraphs.slice(i).join('\n').replace(/^\n+/, '');
+
+  pdfValues[main] = [...head, moreNote].join('\n');
+  pdfValues[extra] = [contNote, tail, pdfValues[extra]].filter(Boolean).join('\n');
+
+  const e = measureMultiline(PDFLib, extraField, pdfValues[extra], font, fontSize);
+  if (e.total > e.capacity) {
+    console.warn(`Features and Traits no cabe ni con la página 4: se cortan ${e.total - e.capacity} líneas.`);
+  }
+}
+
 /**
  * Recopila los valores del formulario. Los checkboxes se agrupan en arrays por nombre.
  * Las filas dinámicas (ataques, facciones, conjuros) se renumeran en orden de pantalla,
@@ -1789,6 +1892,10 @@ async function generatePDF() {
     const pdfDoc = await PDFLib.PDFDocument.load(templateBytes);
     const formPdf = pdfDoc.getForm();
     const fields = formPdf.getFields();
+    const helvetica = await pdfDoc.embedFont(PDFLib.StandardFonts.Helvetica);
+
+    // Lo que no cabe en Features and Traits (pág. 1) continúa en la pág. 4
+    splitFeaturesOverflow(PDFLib, formPdf, helvetica, pdfValues);
 
     for (const field of fields) {
       const value = pdfValues[field.getName()];
@@ -1806,7 +1913,6 @@ async function generatePDF() {
 
     // 4) Genera las apariencias (mejor esfuerzo; no rompe si falla)
     try {
-      const helvetica = await pdfDoc.embedFont(PDFLib.StandardFonts.Helvetica);
       for (const field of fields) {
         if (field instanceof PDFLib.PDFTextField && !field.isRichFormatted()) {
           field.defaultUpdateAppearances(helvetica);

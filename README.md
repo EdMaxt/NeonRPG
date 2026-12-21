@@ -99,7 +99,7 @@ Asumir un personaje de **Neon Odyssey** y generar una hoja de personaje en PDF, 
 |-----------|------------|
 | Hosting | GitHub Pages (rama `pages`), sin servidor |
 | Lógica | JavaScript vanilla (`static/app.js`) |
-| PDF | [pdf-lib](https://pdf-lib.js.org/) 1.11.0 desde cdnjs: rellena los campos AcroForm en el navegador |
+| PDF | [pdf-lib](https://pdf-lib.js.org/) 1.17.1 desde cdnjs: rellena los campos AcroForm en el navegador |
 | Datos | `game_data.json` + `neon_odyssey_core_traits.json`, extraídos de los libros del playtest v0.2.0 |
 | Persistencia | `localStorage` (borrador, tema) + exportar/importar JSON |
 | Estilo | HTML + CSS vanilla, 4 temas visuales inspirados en el arte de los libros |

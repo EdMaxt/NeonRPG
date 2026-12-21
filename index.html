@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Neon Odyssey — Character Sheet Generator</title>
-    <link rel="stylesheet" href="static/style.css?v=5">
+    <link rel="stylesheet" href="static/style.css?v=8">
     <link rel="icon" href="static/assets/Neon Rain in the Cyberpunk City.png" type="image/png">
 </head>
 <body>
@@ -97,7 +97,7 @@
                         <label>HD Max<input type="text" name="HD Max" id="hdMax" placeholder="1d8" readonly></label>
                         <label>HD Spent<input type="text" name="HD Spent" placeholder="0"></label>
                         <label>Resistances<input type="text" name="Resistances" placeholder="Resistencias"></label>
-                        <label>Features and Traits<input type="text" name="Features and Traits" placeholder="Rasgos"></label>
+                        <label class="span-all">Features and Traits<textarea name="Features and Traits" rows="6" placeholder="Rasgos de clase, especie y dotes. Un párrafo por rasgo; lo que no quepa en la página 1 del PDF sigue en la página 4."></textarea></label>
                     </div>
                 </div>
             </details>
@@ -303,7 +303,7 @@
     <div id="toast"></div>
 
     <!-- Scripts -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.11.0/pdf-lib.min.js"></script>
-    <script src="static/app.js?v=5"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+    <script src="static/app.js?v=8"></script>
 </body>
 </html>
