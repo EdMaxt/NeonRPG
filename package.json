@@ -1,7 +1,7 @@
 {
   "name": "neoncharactersheet",
   "version": "1.0.0",
-  "description": "> **NeonRPG** — Aplicación web que genera hojas de personaje en PDF para **Neon Odyssey**, variante de D&D (playtest **v0.1.1**).",
+  "description": "> **NeonRPG** — Aplicación web que genera hojas de personaje en PDF para **Neon Odyssey**, variante de D&D (playtest **v0.2.0**).",
   "main": "index.js",
   "directories": {
     "test": "tests"

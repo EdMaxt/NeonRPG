@@ -1,9 +1,9 @@
 # Neon Odyssey Character Sheet Generator
 
-> **NeonRPG** — Aplicación web que genera hojas de personaje en PDF para **Neon Odyssey**, variante de D&D (playtest **v0.1.1**).
+> **NeonRPG** — Aplicación web que genera hojas de personaje en PDF para **Neon Odyssey**, variante de D&D (playtest **v0.2.0**).
 
 > [![Status](https://img.shields.io/badge/status-Development%20activa-orange)]()
-> [![Version](https://img.shields.io/badge/version-v0.1.1-blue)]()
+> [![Version](https://img.shields.io/badge/version-v0.2.0-blue)]()
 
 <h2 id="quick-nav">📋 Quick Nav</h2>
 
@@ -19,7 +19,7 @@
   <img src="static/assets/Neon Rain in the Cyberpunk City.png" alt="Neon Odyssey Background" width="100%" style="margin-bottom:12px;">
   <h1 align="center">Neon Odyssey Character Sheet Generator</h1>
   <p align="center">
-    <sub><strong>NeonRPG</strong> — Aplicación web que genera hojas de personaje en PDF para <strong>Neon Odyssey</strong>, variante de D&D (playtest <strong>v0.1.1</strong>).</sub><br>
+    <sub><strong>NeonRPG</strong> — Aplicación web que genera hojas de personaje en PDF para <strong>Neon Odyssey</strong>, variante de D&D (playtest <strong>v0.2.0</strong>).</sub><br>
     <sub>Hospedada en <a href="https://EdMaxt.github.io/NeonRPG/">EdMaxt.github.io/NeonRPG</a></sub>
   </p>
 
@@ -29,11 +29,11 @@ App que toma los datos ingresados en un formulario web y los escribe directament
 
 **Neon Odyssey** es una variante de D&D con un estilo visual cyberpunk/neon. La app permite crear personajes con:
 
-- Sistema de clases, especies, subclases y hogares
-- Proficiencias (lenguajes, armas, herramientas, feats)
-- Salvos, habilidades y atributos
-- Cálculo automático de AC, atributos, iniciativa, etc.
-- Generación de PDF editable o aplanado (flattened)
+- Clases, subclases, especies, homeworlds (con sus *aspects*) y **backgrounds**
+- Competencias (idiomas, armas, herramientas, armadura) y Origin feats filtrados por homeworld
+- Salvaciones, habilidades y skills con **Expertise**
+- Cálculo automático de modificadores, iniciativa, Proficiency Bonus, HP, Hit Dice, AC, Passive Perception y valores de conjuros
+- Generación del PDF **en el navegador** sobre la hoja oficial rellenable v0.2, editable o aplanado
 
 ## 🎯 Objetivo
 
@@ -93,63 +93,70 @@ Asumir un personaje de **Neon Odyssey** y generar una hoja de personaje en PDF, 
 | Avantris Entertainment (fan content guidelines) | https://avantris.com/en-gb/pages/fan-content-guidelines |
 | GitHub DMCA - Wizards of the Coast | https://github.com/github/dmca/blob/master/2024/08/2024-08-07-wizards-of-the-coast.md |
 
-
-
-Asumir un personaje de **Neon Odyssey** y generar una hoja de personaje en PDF, con un enfoque en:
-
-- Usabilidad (formulario intuitivo, cálculos automáticos)
-- Accesibilidad (4 temas visuales, diseño responsive)
-- Funcionalidad (PDF editable y versión aplanada para imprimir/distributed)
-- Mantenibilidad (documentación clara, tests, estructura modular)
-
 ## 🏗️ Stack
 
 | Capacidad | Tecnología |
 |-----------|------------|
-| Backend | Python 3.14 + Flask |
-| PDF | pypdf (llenado de formularios AcroForm), PyMuPDF (bake/flatten) |
-| Frontend | HTML + CSS vanilla (sin frameworks) |
-| Seguridad | Flask-WTF (CSRF), validación de input |
-| Estilo | 4 temas visuales inspirados en el arte de los libros |
-| Tests | pytest (40 tests) |
-| Documentación | Obsidian (vault personal) |
+| Hosting | GitHub Pages (rama `pages`), sin servidor |
+| Lógica | JavaScript vanilla (`static/app.js`) |
+| PDF | [pdf-lib](https://pdf-lib.js.org/) 1.11.0 desde cdnjs: rellena los campos AcroForm en el navegador |
+| Datos | `game_data.json` + `neon_odyssey_core_traits.json`, extraídos de los libros del playtest v0.2.0 |
+| Persistencia | `localStorage` (borrador, tema) + exportar/importar JSON |
+| Estilo | HTML + CSS vanilla, 4 temas visuales inspirados en el arte de los libros |
 
-## 📁 Estructura del repositorio (versión GitHub Pages)
+> La primera versión (Flask + pypdf, playtest v0.1.1, con tests de pytest) sigue en la rama `main` como legado y no recibe los cambios de v0.2.
+
+## 🆕 Novedades v0.2.0
+
+- **Hoja oficial v0.2** (4 páginas) con un mapeo explícito formulario → PDF. Ahora llegan bien las seis habilidades, salvaciones, skills, Proficiency Bonus y Passive Perception.
+- **Datos v0.2**: core traits de las 13 clases, armas (con Blast Pistol), *aspects* de los mundos, 43 Origin feats y herramientas.
+- **Backgrounds** (24): marcan las skills, el feat y la herramienta fijos y muestran el equipo inicial A/B.
+- **Expertise**, munición por ataque (**Ammo**) y **Credits**.
+- **Correcciones**: HP Max, AC según el tipo de armadura, auto-marcado de competencias por clase y exportar/importar JSON sin pérdidas.
+
+## 📁 Estructura del repositorio (rama `pages`)
 
 ```
-NeonCharacters/
-├── game_data.json             # Datos del juego v0.1.1
-├── template.pdf               # Plantilla PDF (campos AcroForm) para rellenar en browser
-├── README.md                  # Documentación
-├── static/
-│   ├── app.js                 # Lógica frontend: generación de slots, auto-calc, export/import JSON
-│   ├── style.css              # Estilo cyberpunk + 4 temas
-│   ├── assets/                # 3 imágenes de fondo generadas
-│   └── template.pdf           # Copia de la plantilla (para preview)
-├── templates/
-│   ├── index.html             # Formulario web (frontend completo)
-│   └── preview.html           # Vista previa del PDF
-└── .gitignore                 # Ignora borradores temporales
+NeonCharacterSheet/
+├── index.html                     # Formulario (punto de entrada)
+├── preview.html                   # Página auxiliar con la plantilla en blanco
+├── template.pdf                   # Hoja oficial rellenable v0.2 (la que usa la app)
+├── game_data.json                 # Datos del juego v0.2.0
+├── neon_odyssey_core_traits.json  # Core traits por clase v0.2.0
+├── package.json                   # pdf-lib y jsdom para pruebas locales
+├── README.md · CODE_REVIEW.md · THEMES_PROMPTS.md
+└── static/
+    ├── app.js                     # Cálculos, auto-marcado, generación del PDF, JSON
+    ├── style.css                  # Estilo cyberpunk + 4 temas
+    ├── template.pdf               # Copia de la hoja v0.2
+    └── assets/                    # 4 imágenes de fondo
 ```
-
-> **Nota:** GitHub Pages solo sirve archivos estáticos (HTML/CSS/JS). No se puede ejecutar Python/Flask directamente.
 
 ## 🚀 Despliegue en GitHub Pages
 
-1. Empuja todos los archivos al repositorio
-2. Ve a **Settings → Pages** en GitHub
-3. Source: **Deploy from a branch** → `main` (o `gh-pages`)
-4. La aplicación estará disponible en `https://<tu-usuario>.github.io/<tu-repo>/`
+1. Sube los cambios a la rama `pages`: `git push origin pages`
+2. En GitHub: **Settings → Pages → Deploy from a branch** → `pages` / `(root)`
+3. La app queda en https://EdMaxt.github.io/NeonRPG/
+
+> Si cambias los JSON o la plantilla, sube `CONFIG.dataVersion` en `static/app.js` y el `?v=` de `index.html` para que los navegadores no usen la versión en caché.
+
+## 💻 Desarrollo local
+
+La app necesita un servidor estático, porque abrir `index.html` como archivo bloquea los `fetch`:
+
+```bash
+python -m http.server 8000 --directory NeonCharacterSheet
+```
+
+Luego abre http://localhost:8000.
 
 ## 📋 Modo de uso
 
 1. Abre la URL de GitHub Pages
-2. Rellena el formulario (clase, especie, habilidades, ataques, etc.)
-3. Usa **Exportar JSON** para guardar el estado
-4. Usa **Importar JSON** para cargar un estado anterior
-5. Los cálculos automáticos se actualizan en tiempo real (AC, atributos, iniciativa, PB, etc.)
-6. Descarga la **plantilla PDF** (`template.pdf`) y rellénala en cualquier viewer PDF
-7. Usa la plantilla rellena para imprimir o usar digitalmente
+2. Rellena el formulario: clase, especie, homeworld, background, habilidades, ataques, conjuros…
+3. Los cálculos automáticos se actualizan en tiempo real; se pueden desactivar con el interruptor del encabezado
+4. Pulsa **Generar PDF** para descargar tu hoja rellenada (marca *aplanado* si la quieres no editable)
+5. Usa **Exportar JSON** para guardar el personaje e **Importar JSON** para recuperarlo. El borrador también se guarda solo en el navegador
 
 ---
 
@@ -170,4 +177,4 @@ NeonCharacters/
 
 ---
 
-*Neon Odyssey Character Sheet Generator v0.1.1 — Hecho con ❤️ por Ed (Zelda).*
+*Neon Odyssey Character Sheet Generator v0.2.0 — Hecho con ❤️ por Ed (Zelda).*
