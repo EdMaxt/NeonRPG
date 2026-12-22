@@ -59,8 +59,19 @@ async function loadApp({ storage = {} } = {}) {
     };
   };
   window.PDFLib = PDFLib;
-  window.URL.createObjectURL = () => 'blob:test';
-  window.URL.revokeObjectURL = () => {};
+  // URLs blob: se registran para comprobar que la app las libera
+  const blobs = { created: [], revoked: [] };
+  window.URL.createObjectURL = () => {
+    const url = `blob:http://localhost/${blobs.created.length + 1}`;
+    blobs.created.push(url);
+    return url;
+  };
+  window.URL.revokeObjectURL = (url) => { blobs.revoked.push(url); };
+  // Los clics en enlaces de descarga se registran en vez de navegar
+  const downloads = [];
+  window.HTMLAnchorElement.prototype.click = function () {
+    if (this.hasAttribute('download')) downloads.push({ href: this.href, download: this.download });
+  };
   window.HTMLElement.prototype.scrollIntoView = () => {};
 
   // Captura los bytes que generatePDF() guarda, en vez de descargarlos
@@ -90,6 +101,8 @@ async function loadApp({ storage = {} } = {}) {
     form,
     errors,
     app,
+    blobs,
+    downloads,
     field: (name) => form.querySelector(`[name="${name}"]`),
     /** Pone un valor y dispara input + change, como al escribir o elegir en la UI */
     set(name, value) {

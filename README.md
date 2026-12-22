@@ -165,6 +165,7 @@ Los tests cargan `index.html` y `static/app.js` en [jsdom](https://github.com/js
 - **Mapeo al PDF**: cada dato en su campo de la plantilla v0.2, y que ningún campo apunte a uno inexistente.
 - **Backgrounds**: auto-marcado, deshacer al cambiar y persistencia tras recargar.
 - **Features & Traits**: reparto entre las páginas 1 y 4, comprobado con el maquetado de pdf-lib.
+- **Vista previa del PDF**: se abre al generar, descarga con el nombre correcto, libera la URL al cerrar y se adapta a navegadores sin visor.
 - **Exportar/importar JSON** sin pérdidas, **PDF aplanado** y coherencia de los datos v0.2.
 - Que la pdf-lib de los tests sea la misma versión que `index.html` carga del CDN.
 
@@ -175,7 +176,7 @@ Los tests cargan `index.html` y `static/app.js` en [jsdom](https://github.com/js
 1. Abre la URL de GitHub Pages
 2. Rellena el formulario: clase, especie, homeworld, background, habilidades, ataques, conjuros…
 3. Los cálculos automáticos se actualizan en tiempo real; se pueden desactivar con el interruptor del encabezado
-4. Pulsa **Generar PDF** para descargar tu hoja rellenada (marca *aplanado* si la quieres no editable)
+4. Pulsa **Generar PDF**: se abre una **vista previa** de la hoja rellenada; desde ahí pulsa **Descargar** (o *Abrir en pestaña nueva*). Marca *aplanado* antes si la quieres no editable. En navegadores sin visor de PDF integrado (p. ej. Chrome en Android) la vista previa ofrece directamente descargar o abrir
 5. Usa **Exportar JSON** para guardar el personaje e **Importar JSON** para recuperarlo. El borrador también se guarda solo en el navegador
 
 ---

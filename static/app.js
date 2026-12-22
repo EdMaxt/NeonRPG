@@ -555,6 +555,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (generatePdfBtn) {
     generatePdfBtn.addEventListener('click', generatePDF);
   }
+  setupPdfPreview();
 
   const clearDraft = document.getElementById('clearDraft');
   if (clearDraft) {
@@ -1976,24 +1977,102 @@ async function generatePDF() {
     //    actualización automática que falla con campos rich-text de la plantilla)
     const pdfBytes = await pdfDoc.save({ updateFieldAppearances: false });
 
-    // 6) Descarga el archivo
-    const blob = new Blob([pdfBytes], { type: 'application/pdf' });
-    const url = URL.createObjectURL(blob);
+    // 6) Muestra la vista previa; la descarga se hace desde ahí
     const charName = values['Character Name'] || CONFIG.defaultCharName;
     const safeName = charName.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 80);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `${safeName}_Neon_Odyssey.pdf`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-
-    showToast(`PDF generado: ${a.download}`);
+    openPdfPreview(pdfBytes, `${safeName}_Neon_Odyssey.pdf`);
   } catch (err) {
     console.error('Error generando el PDF:', err);
     showError(`Error generando el PDF: ${err.message}`);
   }
+}
+
+// ============================================================
+// VISTA PREVIA DEL PDF
+// ============================================================
+
+/** PDF que se está previsualizando: { url, fileName } (la URL blob se libera al cerrar) */
+const pdfPreview = { url: null, fileName: '' };
+
+/**
+ * Abre el diálogo de vista previa con el PDF generado. El navegador lo muestra con su
+ * visor integrado; si no tiene (p. ej. Chrome en Android, navigator.pdfViewerEnabled
+ * = false), el diálogo ofrece descargarlo o abrirlo en otra pestaña.
+ */
+function openPdfPreview(pdfBytes, fileName) {
+  const dialog = document.getElementById('pdfPreview');
+  if (!dialog) {
+    // Sin el diálogo en la página: descarga directa, como antes
+    pdfPreview.url = URL.createObjectURL(new Blob([pdfBytes], { type: 'application/pdf' }));
+    pdfPreview.fileName = fileName;
+    downloadPreviewPdf();
+    releasePdfPreview();
+    return;
+  }
+
+  releasePdfPreview();
+  pdfPreview.url = URL.createObjectURL(new Blob([pdfBytes], { type: 'application/pdf' }));
+  pdfPreview.fileName = fileName;
+
+  const canEmbed = navigator.pdfViewerEnabled !== false;
+  const frame = document.getElementById('pdfPreviewFrame');
+  frame.hidden = !canEmbed;
+  frame.src = canEmbed ? `${pdfPreview.url}#view=FitH` : 'about:blank';
+  document.getElementById('pdfPreviewNoViewer').hidden = canEmbed;
+  dialog.classList.toggle('no-viewer', !canEmbed);
+  document.getElementById('pdfPreviewName').textContent = fileName;
+  document.getElementById('pdfPreviewOpen').href = pdfPreview.url;
+
+  if (typeof dialog.showModal === 'function') {
+    if (!dialog.open) dialog.showModal();
+  } else {
+    dialog.setAttribute('open', '');
+  }
+  document.getElementById('pdfPreviewDownload')?.focus();
+}
+
+/** Descarga el PDF de la vista previa */
+function downloadPreviewPdf() {
+  if (!pdfPreview.url) return;
+  const a = document.createElement('a');
+  a.href = pdfPreview.url;
+  a.download = pdfPreview.fileName;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  showToast(`PDF descargado: ${pdfPreview.fileName}`);
+}
+
+/** Cierra el diálogo de vista previa */
+function closePdfPreview() {
+  const dialog = document.getElementById('pdfPreview');
+  if (!dialog) return;
+  if (typeof dialog.close === 'function' && dialog.open) dialog.close();
+  else dialog.removeAttribute('open');
+  releasePdfPreview();
+}
+
+/** Libera la URL blob del PDF y vacía el visor */
+function releasePdfPreview() {
+  const frame = document.getElementById('pdfPreviewFrame');
+  if (frame) frame.src = 'about:blank';
+  // La descarga puede seguir leyendo la URL un instante: se libera un poco después
+  if (pdfPreview.url) {
+    const url = pdfPreview.url;
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+  pdfPreview.url = null;
+}
+
+function setupPdfPreview() {
+  const dialog = document.getElementById('pdfPreview');
+  if (!dialog) return;
+  document.getElementById('pdfPreviewDownload')?.addEventListener('click', downloadPreviewPdf);
+  document.getElementById('pdfPreviewClose')?.addEventListener('click', closePdfPreview);
+  // Esc cierra el <dialog> por sí solo: libera también la URL
+  dialog.addEventListener('close', releasePdfPreview);
+  // Clic fuera del contenido (en el fondo del diálogo) también cierra
+  dialog.addEventListener('click', (e) => { if (e.target === dialog) closePdfPreview(); });
 }
 
 // ============================================================

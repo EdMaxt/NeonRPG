@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Neon Odyssey — Character Sheet Generator</title>
-    <link rel="stylesheet" href="static/style.css?v=8">
+    <link rel="stylesheet" href="static/style.css?v=14">
     <link rel="icon" href="static/assets/Neon Rain in the Cyberpunk City.png" type="image/png">
 </head>
 <body>
@@ -299,11 +299,30 @@
         </form>
     </div>
 
+    <!-- Vista previa del PDF -->
+    <dialog id="pdfPreview" class="pdf-preview" aria-labelledby="pdfPreviewTitle">
+        <div class="pdf-preview-panel">
+            <div class="pdf-preview-header">
+                <h2 id="pdfPreviewTitle">Vista previa</h2>
+                <span id="pdfPreviewName" class="pdf-preview-name"></span>
+            </div>
+            <iframe id="pdfPreviewFrame" class="pdf-preview-frame" title="Vista previa del PDF"></iframe>
+            <p id="pdfPreviewNoViewer" class="pdf-preview-noviewer" hidden>
+                Este navegador no puede mostrar el PDF aquí. Descárgalo o ábrelo en otra pestaña.
+            </p>
+            <div class="pdf-preview-actions">
+                <a id="pdfPreviewOpen" class="pdf-preview-open" target="_blank" rel="noopener">Abrir en pestaña nueva</a>
+                <button type="button" id="pdfPreviewClose" class="btn btn-secondary">Cerrar</button>
+                <button type="button" id="pdfPreviewDownload" class="btn btn-primary">Descargar</button>
+            </div>
+        </div>
+    </dialog>
+
     <!-- Toast Notification -->
     <div id="toast"></div>
 
     <!-- Scripts -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
-    <script src="static/app.js?v=10"></script>
+    <script src="static/app.js?v=13"></script>
 </body>
 </html>

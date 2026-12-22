@@ -967,3 +967,122 @@ textarea.invalid {
         grid-template-columns: 1fr;
     }
 }
+
+/* ============================================================
+   VISTA PREVIA DEL PDF
+   ============================================================ */
+.pdf-preview {
+    width: min(960px, 94vw);
+    height: min(92vh, 1100px);
+    max-width: none;
+    max-height: none;
+    margin: auto; /* el reset global (* { margin: 0 }) quita el centrado del <dialog> */
+    padding: 0;
+    border: 1px solid var(--accent);
+    border-radius: 10px;
+    background: var(--bg-card);
+    color: var(--text);
+    box-shadow: var(--glow);
+}
+
+.pdf-preview::backdrop {
+    background: rgba(0, 0, 0, 0.75);
+}
+
+.pdf-preview-panel {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.pdf-preview-header {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+}
+
+.pdf-preview-header h2 {
+    margin: 0;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent);
+}
+
+.pdf-preview-name {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.pdf-preview-frame {
+    flex: 1;
+    width: 100%;
+    border: 0;
+    background: #525659; /* fondo del visor de PDF de Chrome */
+}
+
+.pdf-preview-noviewer {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    text-align: center;
+    color: var(--text-muted);
+}
+
+.pdf-preview-noviewer[hidden],
+.pdf-preview-frame[hidden] {
+    display: none;
+}
+
+.pdf-preview-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 12px 16px;
+    border-top: 1px solid var(--border);
+}
+
+.pdf-preview-open {
+    margin-right: auto;
+    color: var(--accent);
+    font-size: 0.85rem;
+}
+
+/* Sin visor integrado: el diálogo solo ocupa lo que necesita su aviso */
+.pdf-preview.no-viewer {
+    height: fit-content; /* con inset: 0, "auto" lo estiraría a toda la pantalla */
+}
+
+.pdf-preview.no-viewer .pdf-preview-noviewer {
+    flex: none;
+}
+
+.pdf-preview-header h2 {
+    white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+    .pdf-preview-actions {
+        flex-wrap: wrap;
+    }
+
+    .pdf-preview-open {
+        flex-basis: 100%;
+        text-align: center;
+        margin: 0 0 4px;
+    }
+
+    .pdf-preview-actions .btn {
+        flex: 1;
+    }
+}
+
