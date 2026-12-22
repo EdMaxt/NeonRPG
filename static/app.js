@@ -418,6 +418,8 @@ function loadDraft() {
       });
     }
 
+    restoreBackgroundApplied(data[BACKGROUND_APPLIED_KEY]);
+
     // Actualiza paneles dinámicos
     if (typeof updateSubclasses === 'function') updateSubclasses();
     if (typeof filterFeats === 'function') filterFeats();
@@ -449,6 +451,9 @@ function saveDraft() {
   form.querySelectorAll('select[multiple]').forEach(el => {
     if (el.name) data[el.name] = Array.from(el.selectedOptions).map(o => o.value).filter(Boolean);
   });
+
+  // Lo que marcó el background, para poder deshacerlo tras recargar la página
+  data[BACKGROUND_APPLIED_KEY] = backgroundApplied;
 
   localStorage.setItem(appState.draftKey, JSON.stringify(data));
 }
@@ -917,6 +922,16 @@ function applyClassProficiencies() {
 
 /** Lo que marcó automáticamente el último background, para poder deshacerlo al cambiar */
 const backgroundApplied = { skills: [], feats: [], tools: [] };
+/** Clave del borrador donde se guarda backgroundApplied (no es un campo del formulario) */
+const BACKGROUND_APPLIED_KEY = '_backgroundApplied';
+
+/** Restaura backgroundApplied desde el borrador; si falta o no es válido, lo deja vacío */
+function restoreBackgroundApplied(saved) {
+  Object.keys(backgroundApplied).forEach((k) => {
+    const list = saved && Array.isArray(saved[k]) ? saved[k] : [];
+    backgroundApplied[k] = list.filter((v) => typeof v === 'string');
+  });
+}
 
 const findBackground = (name) => (appState.gameData?.backgrounds || []).find(b => b.name === name);
 
@@ -977,6 +992,7 @@ function applyBackground(name) {
 
   renderBackgroundInfo();
   AutoCalc.recalc();
+  saveDraft();
 }
 
 /**
