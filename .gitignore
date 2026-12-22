@@ -44,3 +44,6 @@ test_*.*.pdf
 template_save_test.pdf
 .bug_test.pdf
 .pytest_cache/
+
+# Dependencias de Node (solo para tests; la web carga pdf-lib del CDN)
+node_modules/

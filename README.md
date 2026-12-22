@@ -102,6 +102,7 @@ Asumir un personaje de **Neon Odyssey** y generar una hoja de personaje en PDF, 
 | PDF | [pdf-lib](https://pdf-lib.js.org/) 1.17.1 desde cdnjs: rellena los campos AcroForm en el navegador |
 | Datos | `game_data.json` + `neon_odyssey_core_traits.json`, extraídos de los libros del playtest v0.2.0 |
 | Persistencia | `localStorage` (borrador, tema) + exportar/importar JSON |
+| Tests | `node:test` + jsdom + pdf-lib (`npm test`) |
 | Estilo | HTML + CSS vanilla, 4 temas visuales inspirados en el arte de los libros |
 
 > La primera versión (Flask + pypdf, playtest v0.1.1, con tests de pytest) sigue en la rama `main` como legado y no recibe los cambios de v0.2.
@@ -123,7 +124,8 @@ NeonCharacterSheet/
 ├── template.pdf                   # Hoja oficial rellenable v0.2 (la que usa la app)
 ├── game_data.json                 # Datos del juego v0.2.0
 ├── neon_odyssey_core_traits.json  # Core traits por clase v0.2.0
-├── package.json                   # pdf-lib y jsdom para pruebas locales
+├── package.json                   # pdf-lib y jsdom (solo para los tests)
+├── tests/                         # Tests de la app en jsdom (npm test)
 ├── README.md · CODE_REVIEW.md · THEMES_PROMPTS.md
 └── static/
     ├── app.js                     # Cálculos, auto-marcado, generación del PDF, JSON
@@ -149,6 +151,24 @@ python -m http.server 8000 --directory NeonCharacterSheet
 ```
 
 Luego abre http://localhost:8000.
+
+### 🧪 Tests
+
+```bash
+npm install   # una vez: instala jsdom y pdf-lib
+npm test
+```
+
+Los tests cargan `index.html` y `static/app.js` en [jsdom](https://github.com/jsdom/jsdom) tal como los sirve Pages, generan el PDF con la función real de la app y lo leen de vuelta con pdf-lib. Cubren:
+
+- **Cálculos**: PB, modificadores, HP, AC por armadura y escudo, salvaciones, conjuros y Passive Perception.
+- **Mapeo al PDF**: cada dato en su campo de la plantilla v0.2, y que ningún campo apunte a uno inexistente.
+- **Backgrounds**: auto-marcado, deshacer al cambiar y persistencia tras recargar.
+- **Features & Traits**: reparto entre las páginas 1 y 4, comprobado con el maquetado de pdf-lib.
+- **Exportar/importar JSON** sin pérdidas, **PDF aplanado** y coherencia de los datos v0.2.
+- Que la pdf-lib de los tests sea la misma versión que `index.html` carga del CDN.
+
+`tests/helpers/load-app.js` es el arnés: sirve los JSON y la plantilla desde disco y captura el PDF en lugar de descargarlo.
 
 ## 📋 Modo de uso
 

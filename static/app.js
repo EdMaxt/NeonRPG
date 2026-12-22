@@ -1652,20 +1652,64 @@ const FEATURES_OVERFLOW = {
 };
 
 /**
- * Maqueta `text` en un campo multilínea con el mismo algoritmo que pdf-lib usa al
- * dibujar la apariencia (layoutMultilineText, borde + 1pt de relleno), y devuelve
- * cuántas líneas caben y cuántas ocupa cada párrafo.
+ * Caja de texto útil de un campo multilínea, igual que la calcula pdf-lib al dibujar
+ * la apariencia: el rectángulo menos el borde y 1 pt de relleno por lado.
  */
-function measureMultiline(PDFLib, field, text, font, fontSize) {
+function fieldTextBox(field) {
   const widget = field.acroField.getWidgets()[0];
   const rect = widget.getRectangle();
   const inset = (widget.getBorderStyle()?.getWidth() ?? 1) + 1;
-  const bounds = { x: inset, y: inset, width: rect.width - 2 * inset, height: rect.height - 2 * inset };
-  const layout = (t) =>
-    PDFLib.layoutMultilineText(t, { alignment: PDFLib.TextAlignment.Left, fontSize, font, bounds }).lines;
-  const all = layout(text);
-  const fit = all.findIndex((l) => l.y < bounds.y);
-  return { capacity: fit === -1 ? all.length : fit, total: all.length, layout };
+  return { width: rect.width - 2 * inset, height: rect.height - 2 * inset };
+}
+
+/**
+ * Parte `text` en líneas que caben en `width`, con el mismo criterio que
+ * PDFLib.layoutMultilineText (cada salto de línea es un párrafo; dentro de un párrafo
+ * se corta por el último espacio que cabe; una palabra más ancha que la caja queda
+ * entera). pdf-lib lo hace con un coste que crece muy deprisa con la longitud del
+ * párrafo (900 palabras ≈ 6 s); este recorrido es lineal.
+ * Devuelve { text, end } por línea, con `end` = posición en `text` donde acaba.
+ */
+function wrapLines(text, font, fontSize, width) {
+  const widthOf = (str) => font.widthOfTextAtSize(str, fontSize);
+  const lines = [];
+  const paraRe = /[^\r\n]*(\r\n|\r|\n|$)/g;
+  let m;
+  while ((m = paraRe.exec(text)) !== null) {
+    const pStart = m.index;
+    const pText = m[0].slice(0, m[0].length - m[1].length);
+    const words = [...pText.matchAll(/\S+/g)];
+    if (!words.length) {
+      lines.push({ text: '', end: pStart + pText.length });
+    } else {
+      let first = 0;
+      while (first < words.length) {
+        const from = words[first].index;
+        // Como pdf-lib: si ni la primera palabra cabe, el resto del párrafo va en una línea
+        if (widthOf(words[first][0]) > width) {
+          const end = words[words.length - 1].index + words[words.length - 1][0].length;
+          lines.push({ text: pText.slice(from, end), end: pStart + end });
+          break;
+        }
+        let last = first;
+        while (last + 1 < words.length) {
+          const next = words[last + 1];
+          if (widthOf(pText.slice(from, next.index + next[0].length)) > width) break;
+          last++;
+        }
+        const end = words[last].index + words[last][0].length;
+        lines.push({ text: pText.slice(from, end), end: pStart + end });
+        first = last + 1;
+      }
+    }
+    if (!m[1]) break; // último párrafo
+  }
+  return lines;
+}
+
+/** Líneas que caben en un campo a ese tamaño (pdf-lib usa un interlineado de 1,2 × altura) */
+function fieldLineCapacity(field, font, fontSize) {
+  return Math.floor(fieldTextBox(field).height / (font.heightAtSize(fontSize) * 1.2));
 }
 
 /**
@@ -1692,7 +1736,9 @@ function setFieldFontSize(PDFLib, field, fontSize) {
 
 /**
  * Reparte Features and Traits entre la página 1 y la página 4 si no cabe.
- * Corta por párrafos; si un párrafo queda a medias, lo parte por palabras.
+ * Si cabe, el texto se deja tal cual. Si no, ambas cajas reciben el texto ya partido
+ * en líneas (así pdf-lib no tiene que volver a partirlo): la pág. 1 hasta donde cabe
+ * más "(continued on page 4)", y la pág. 4 el resto, reajustado a su ancho.
  * Modifica `pdfValues` y fija el tamaño de letra de ambos campos.
  */
 function splitFeaturesOverflow(PDFLib, formPdf, font, pdfValues) {
@@ -1709,39 +1755,23 @@ function splitFeaturesOverflow(PDFLib, formPdf, font, pdfValues) {
   setFieldFontSize(PDFLib, mainField, fontSize);
   setFieldFontSize(PDFLib, extraField, fontSize);
 
-  const m = measureMultiline(PDFLib, mainField, text, font, fontSize);
-  if (m.total <= m.capacity) return;
+  const capacity = fieldLineCapacity(mainField, font, fontSize);
+  const lines = wrapLines(text, font, fontSize, fieldTextBox(mainField).width);
+  if (lines.length <= capacity) return;
 
-  const budget = m.capacity - 1; // una línea para la nota de continuación
-  const paragraphs = String(text).split('\n');
-  const head = [];
-  let used = 0;
-  let i = 0;
-  for (; i < paragraphs.length; i++) {
-    const lines = m.layout(paragraphs[i]);
-    if (used + lines.length <= budget) {
-      head.push(paragraphs[i]);
-      used += lines.length;
-      continue;
-    }
-    // Párrafo a medias: lo que cabe se queda en la pág. 1, el resto pasa a la pág. 4
-    const room = budget - used;
-    if (room > 0) {
-      const wordsFit = lines.slice(0, room).map((l) => l.text).join(' ').split(/\s+/).filter(Boolean).length;
-      const words = paragraphs[i].split(/\s+/).filter(Boolean);
-      head.push(words.slice(0, wordsFit).join(' '));
-      paragraphs[i] = words.slice(wordsFit).join(' ');
-    }
-    break;
-  }
-  const tail = paragraphs.slice(i).join('\n').replace(/^\n+/, '');
+  const head = lines.slice(0, capacity - 1); // una línea para la nota de continuación
+  const cut = head.length ? head[head.length - 1].end : 0;
+  // Lo que sigue al corte: sin el espacio o salto de línea que lo separaba
+  const rest = text.slice(cut).replace(/^[ \t]*(\r\n|\r|\n)?/, '');
+  const extraText = [contNote, rest, pdfValues[extra]].filter(Boolean).join('\n');
+  const extraLines = wrapLines(extraText, font, fontSize, fieldTextBox(extraField).width);
 
-  pdfValues[main] = [...head, moreNote].join('\n');
-  pdfValues[extra] = [contNote, tail, pdfValues[extra]].filter(Boolean).join('\n');
+  pdfValues[main] = [...head.map((l) => l.text), moreNote].join('\n');
+  pdfValues[extra] = extraLines.map((l) => l.text).join('\n');
 
-  const e = measureMultiline(PDFLib, extraField, pdfValues[extra], font, fontSize);
-  if (e.total > e.capacity) {
-    console.warn(`Features and Traits no cabe ni con la página 4: se cortan ${e.total - e.capacity} líneas.`);
+  const extraCapacity = fieldLineCapacity(extraField, font, fontSize);
+  if (extraLines.length > extraCapacity) {
+    console.warn(`Features and Traits no cabe ni con la página 4: se cortan ${extraLines.length - extraCapacity} líneas.`);
   }
 }
 
