@@ -58,6 +58,8 @@ describe('Backgrounds', () => {
       skills: ['Perception', 'Survival'],
       feats: ['Trailblazer'],
       tools: ['Navigation Tools'],
+      equipment: [],
+      credits: [],
     });
     t.close();
 
@@ -72,7 +74,7 @@ describe('Backgrounds', () => {
   test('un borrador antiguo sin _backgroundApplied carga sin errores', async () => {
     t = await loadApp({ storage: { neonOdysseyDraft: JSON.stringify({ 'Character Name': 'Viejo', Background: 'Explorer' }) } });
     assert.equal(t.field('Character Name').value, 'Viejo');
-    assert.deepEqual(JSON.parse(t.app('JSON.stringify(backgroundApplied)')), { skills: [], feats: [], tools: [] });
+    assert.deepEqual(JSON.parse(t.app('JSON.stringify(backgroundApplied)')), { skills: [], feats: [], tools: [], equipment: [], credits: [] });
     assert.deepEqual(t.errors, []);
   });
 

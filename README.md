@@ -111,7 +111,7 @@ Asumir un personaje de **Neon Odyssey** y generar una hoja de personaje en PDF, 
 
 - **Hoja oficial v0.2** (4 páginas) con un mapeo explícito formulario → PDF. Ahora llegan bien las seis habilidades, salvaciones, skills, Proficiency Bonus y Passive Perception.
 - **Datos v0.2**: core traits de las 13 clases, armas (con Blast Pistol), *aspects* de los mundos, 43 Origin feats y herramientas.
-- **Backgrounds** (24): marcan las skills, el feat y la herramienta fijos y muestran el equipo inicial A/B.
+- **Backgrounds** (24): marcan las skills, el feat y la herramienta fijos. Al elegir el equipo inicial (A o B), los objetos se añaden a Equipment y el dinero a Credits.
 - **Expertise**, munición por ataque (**Ammo**) y **Credits**.
 - **Correcciones**: HP Max, AC según el tipo de armadura, auto-marcado de competencias por clase y exportar/importar JSON sin pérdidas.
 
@@ -163,7 +163,7 @@ Los tests cargan `index.html` y `static/app.js` en [jsdom](https://github.com/js
 
 - **Cálculos**: PB, modificadores, HP, AC por armadura y escudo, salvaciones, conjuros y Passive Perception.
 - **Mapeo al PDF**: cada dato en su campo de la plantilla v0.2, y que ningún campo apunte a uno inexistente.
-- **Backgrounds**: auto-marcado, deshacer al cambiar y persistencia tras recargar.
+- **Backgrounds**: auto-marcado, equipo A/B (objetos a Equipment, dinero a Credits), deshacer al cambiar y persistencia tras recargar.
 - **Features & Traits**: reparto entre las páginas 1 y 4, comprobado con el maquetado de pdf-lib.
 - **Vista previa del PDF**: se abre al generar, descarga con el nombre correcto, libera la URL al cerrar y se adapta a navegadores sin visor.
 - **Exportar/importar JSON** sin pérdidas, **PDF aplanado** y coherencia de los datos v0.2.

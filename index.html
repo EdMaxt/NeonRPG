@@ -75,6 +75,13 @@
                                 <option value="">— Seleccionar —</option>
                             </select>
                         </label>
+                        <label>Background Equipment
+                            <select name="Background Equipment" id="backgroundEquipment" title="Los objetos van a Equipment y el dinero a Credits">
+                                <option value="">— Elegir A o B —</option>
+                                <option value="A">Opción A (objetos + dinero)</option>
+                                <option value="B">Opción B (solo dinero)</option>
+                            </select>
+                        </label>
                         <div id="backgroundInfo" class="homeworld-info"></div>
                         <label>Level<input type="number" name="Level" placeholder="1" min="1" max="20"></label>
                         <div class="autocalc-badge" id="profBonusBadge" title="Proficiency Bonus — calculado desde el nivel">
@@ -205,7 +212,7 @@
             <details id="section-equipment">
                 <summary>Equipamiento y Competencias</summary>
                 <div class="section">
-                    <label>Equipment<input type="text" name="Equipment" placeholder="Objetos que llevas"></label>
+                    <label class="span-all">Equipment<textarea name="Equipment" rows="6" placeholder="Objetos que llevas, uno por línea"></textarea></label>
                     <div class="field-block">
                         <span class="field-label">Languages</span>
                         <div class="checkbox-table">
@@ -323,6 +330,6 @@
 
     <!-- Scripts -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
-    <script src="static/app.js?v=13"></script>
+    <script src="static/app.js?v=14"></script>
 </body>
 </html>

@@ -513,6 +513,10 @@ function setupEventListeners() {
   if (backgroundSelect) {
     backgroundSelect.addEventListener('change', () => applyBackground(backgroundSelect.value));
   }
+  const backgroundEquipment = document.getElementById('backgroundEquipment');
+  if (backgroundEquipment) {
+    backgroundEquipment.addEventListener('change', () => applyBackground(backgroundSelect?.value || ''));
+  }
 
   // Cambio de subcase
   const subclassSelect = document.getElementById('subclassSelect');
@@ -922,7 +926,7 @@ function applyClassProficiencies() {
 // ============================================================
 
 /** Lo que marcó automáticamente el último background, para poder deshacerlo al cambiar */
-const backgroundApplied = { skills: [], feats: [], tools: [] };
+const backgroundApplied = { skills: [], feats: [], tools: [], equipment: [], credits: [] };
 /** Clave del borrador donde se guarda backgroundApplied (no es un campo del formulario) */
 const BACKGROUND_APPLIED_KEY = '_backgroundApplied';
 
@@ -963,6 +967,84 @@ function renderBackgroundInfo() {
 }
 
 /**
+ * Separa el equipo de un background en objetos y dinero.
+ * "Combat Knife, Datapad (anatomy, psychology, or robotics), 2 Belt Packs, $190"
+ * → { items: ['Combat Knife', 'Datapad (anatomy, psychology, or robotics)', '2 Belt Packs'], money: 190 }
+ * Las comas dentro de paréntesis o de una cifra ("$2,500") no separan. "(same as above)" se refiere a la herramienta
+ * que da el background, y se escribe así en la hoja.
+ */
+function parseBackgroundEquipment(text) {
+  const parts = [];
+  let depth = 0;
+  let current = '';
+  const str = String(text);
+  for (let i = 0; i < str.length; i++) {
+    const ch = str[i];
+    if (ch === '(') depth++;
+    if (ch === ')') depth = Math.max(0, depth - 1);
+    // Una coma entre dígitos es de miles ("$2,500"), no separa objetos
+    const thousands = /\d/.test(str[i - 1] || '') && /\d/.test(str[i + 1] || '');
+    if (ch === ',' && depth === 0 && !thousands) {
+      parts.push(current);
+      current = '';
+    } else {
+      current += ch;
+    }
+  }
+  parts.push(current);
+
+  const items = [];
+  let money = 0;
+  for (const raw of parts.map((p) => p.trim()).filter(Boolean)) {
+    const cash = raw.match(/^\$\s*([\d,]+)$/);
+    if (cash) money += Number(cash[1].replace(/,/g, ''));
+    else items.push(raw.replace(/\s*\(same as above\)/i, ' (background tool)'));
+  }
+  return { items, money };
+}
+
+/** Añade líneas al final de Equipment; devuelve las que añadió */
+function appendEquipmentLines(lines) {
+  const el = document.querySelector('[name="Equipment"]');
+  if (!el || !lines.length) return [];
+  const current = el.value.replace(/\s+$/, '');
+  el.value = [current, ...lines].filter(Boolean).join('\n');
+  return [...lines];
+}
+
+/** Quita de Equipment esas líneas (una vez cada una), si siguen tal cual */
+function removeEquipmentLines(lines) {
+  const el = document.querySelector('[name="Equipment"]');
+  if (!el || !lines.length) return;
+  const remaining = el.value.split(/\r?\n/);
+  for (const line of lines) {
+    const i = remaining.findIndex((l) => l.trim() === line);
+    if (i !== -1) remaining.splice(i, 1);
+  }
+  el.value = remaining.join('\n').replace(/^\n+|\n+$/g, '');
+}
+
+/**
+ * Suma `delta` al número de Credits, conservando lo que lo acompañe ("1500 cr").
+ * Devuelve false si Credits tiene texto sin número y no se puede sumar.
+ */
+function addCredits(delta) {
+  const el = document.querySelector('[name="Credits"]');
+  if (!el || !delta) return false;
+  const value = el.value.trim();
+  if (!value) {
+    if (delta < 0) return false; // ya lo vaciaron a mano: no se deja en negativo
+    el.value = String(delta);
+    return true;
+  }
+  const m = value.match(/-?\d[\d,]*/);
+  if (!m) return false;
+  const total = Number(m[0].replace(/,/g, '')) + delta;
+  el.value = value.replace(m[0], String(total));
+  return true;
+}
+
+/**
  * Aplica el background: marca las skills fijas, el feat (si no hay que elegir) y la
  * herramienta fija. Lo que haya que elegir queda indicado en el panel de info.
  */
@@ -978,6 +1060,8 @@ function applyBackground(name) {
   backgroundApplied.skills.forEach(s => setCb('Skill Proficiency', s, false));
   backgroundApplied.feats.forEach(f => setCb('Feats and Professions', f, false));
   backgroundApplied.tools.forEach(t => setCb('Tool Proficiencies', t, false));
+  removeEquipmentLines(backgroundApplied.equipment);
+  backgroundApplied.credits.forEach(c => addCredits(-Number(c)));
   Object.keys(backgroundApplied).forEach(k => { backgroundApplied[k] = []; });
 
   const bg = findBackground(name);
@@ -989,6 +1073,15 @@ function applyBackground(name) {
     if (bg.skills_fixed) bg.skill_options.forEach(s => mark('Skill Proficiency', s, backgroundApplied.skills));
     if (bg.feat_options.length === 1) mark('Feats and Professions', bg.feat_options[0], backgroundApplied.feats);
     if (bg.tool_fixed) mark('Tool Proficiencies', bg.tool_fixed, backgroundApplied.tools);
+
+    // Equipo inicial elegido (A o B): objetos a Equipment, dinero a Credits
+    const choice = document.getElementById('backgroundEquipment')?.value;
+    const equipment = choice === 'A' ? bg.equipment_a : choice === 'B' ? bg.equipment_b : '';
+    if (equipment) {
+      const { items, money } = parseBackgroundEquipment(equipment);
+      backgroundApplied.equipment = appendEquipmentLines(items);
+      if (money && addCredits(money)) backgroundApplied.credits = [String(money)];
+    }
   }
 
   renderBackgroundInfo();
