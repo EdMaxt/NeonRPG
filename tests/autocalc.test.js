@@ -29,12 +29,12 @@ describe('AutoCalc', () => {
     assert.equal(t.field('HD Max').value, '1d10');
   });
 
-  test('HP en niveles superiores = máximo + mitad del dado (redondeada arriba) por nivel + CON por nivel', () => {
-    t.set('Class', 'Soldier'); // d10 → 10 + 4×5 + 2×5
+  test('HP en niveles superiores = máximo + (mitad del dado + 1) por nivel + CON por nivel', () => {
+    t.set('Class', 'Soldier'); // d10 → 10 + 4×6 + 2×5 (valor fijo de D&D 2024)
     t.set('Level', '5');
     t.set('Score CON', '14');
     t.recalc();
-    assert.equal(t.field('HP Max').value, String(10 + 4 * 5 + 2 * 5));
+    assert.equal(t.field('HP Max').value, String(10 + 4 * 6 + 2 * 5));
     assert.equal(t.field('HD Max').value, '5d10');
   });
 

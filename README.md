@@ -161,7 +161,8 @@ npm test
 
 Los tests cargan `index.html` y `static/app.js` en [jsdom](https://github.com/jsdom/jsdom) tal como los sirve Pages, generan el PDF con la función real de la app y lo leen de vuelta con pdf-lib. Cubren:
 
-- **Cálculos**: PB, modificadores, HP, AC por armadura y escudo, salvaciones, conjuros y Passive Perception.
+- **Cálculos**: PB, modificadores, HP (nivel 1: dado máximo + CON; después, mitad del dado + 1 + CON por nivel, como en D&D 2024), AC por armadura y escudo, salvaciones, conjuros y Passive Perception.
+- **Personajes completos**: los 6 pregens oficiales del VIP Playtest (Ko, Ophelia, Pixel, Pyke, Rett y Ziggy, nivel 3) se crean en la app y se comparan con su hoja oficial: salvaciones marcadas por la clase, HP, salvaciones, las 20 skills en el PDF, Passive Perception, AC e iniciativa. Las diferencias conocidas (rasgos de clase que la app no aplica y erratas de las hojas) están documentadas una a una en `tests/fixtures/pregens-v01.js`.
 - **Mapeo al PDF**: cada dato en su campo de la plantilla v0.2, y que ningún campo apunte a uno inexistente.
 - **Backgrounds**: auto-marcado, equipo A/B (objetos a Equipment, dinero a Credits), deshacer al cambiar y persistencia tras recargar.
 - **Features & Traits**: reparto entre las páginas 1 y 4, comprobado con el maquetado de pdf-lib.

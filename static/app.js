@@ -123,7 +123,8 @@ const AutoCalc = {
       const conMod = AutoCalc.mod(getVal('Score CON'));
       const className = form.querySelector('[name="Class"]')?.value || '';
       const hitDie = getClassHitDie(className) || 8;
-      const hp = (level - 1) * Math.ceil(hitDie / 2) + hitDie + conMod * level;
+      // Nivel 1: dado máximo + CON. Niveles 2+: valor fijo de D&D 2024 (mitad del dado + 1) + CON
+      const hp = hitDie + (level - 1) * (hitDie / 2 + 1) + conMod * level;
       hpInput.value = hp > 0 ? hp : 1;
     }
 
