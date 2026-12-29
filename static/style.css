@@ -225,6 +225,10 @@ details[open] summary {
 }
 
 /* Labels & Inputs */
+label[hidden] {
+    display: none;
+}
+
 label {
     display: flex;
     flex-direction: column;

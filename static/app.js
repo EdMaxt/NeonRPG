@@ -423,6 +423,7 @@ function loadDraft() {
     restoreClassApplied(data[CLASS_APPLIED_KEY]);
     // Las opciones de equipo dependen de la clase: se crean ahora y se restaura la elegida
     populateClassEquipmentOptions(data['Class Equipment'] || '');
+    populateBackgroundToolOptions(data['Background Tool'] || '');
 
     // Actualiza paneles dinámicos
     if (typeof updateSubclasses === 'function') updateSubclasses();
@@ -525,6 +526,10 @@ function setupEventListeners() {
   const backgroundEquipment = document.getElementById('backgroundEquipment');
   if (backgroundEquipment) {
     backgroundEquipment.addEventListener('change', () => applyBackground(backgroundSelect?.value || ''));
+  }
+  const backgroundTool = document.getElementById('backgroundTool');
+  if (backgroundTool) {
+    backgroundTool.addEventListener('change', () => applyBackground(backgroundSelect?.value || ''));
   }
 
   // Cambio de subcase
@@ -982,7 +987,7 @@ function renderBackgroundInfo() {
  * Las comas dentro de paréntesis o de una cifra ("$2,500") no separan. "(same as above)" se refiere a la herramienta
  * que da el background, y se escribe así en la hoja.
  */
-function parseBackgroundEquipment(text) {
+function parseBackgroundEquipment(text, toolName = '') {
   const parts = [];
   let depth = 0;
   let current = '';
@@ -1016,7 +1021,8 @@ function parseBackgroundEquipment(text) {
     if (!raw) continue;
     const cash = raw.match(/^\$\s*([\d,]+)$/);
     if (cash) money += Number(cash[1].replace(/,/g, ''));
-    else items.push(raw.replace(/\s*\(same as above\)/i, ' (background tool)'));
+    else if (/\(same as above\)/i.test(raw)) items.push(toolName || raw.replace(/\s*\(same as above\)/i, ' (background tool)'));
+    else items.push(raw);
   }
   return { items, money };
 }
@@ -1063,6 +1069,61 @@ function addCredits(delta) {
 }
 
 /**
+ * Herramientas entre las que elige el background, en el orden del libro.
+ * "one kind of Crafter's Tools" se expande a sus herramientas; "(or choose your own)"
+ * permite cualquiera. Vacío si la herramienta es fija o no hay herramienta.
+ */
+function backgroundToolChoices(bg) {
+  if (!bg || !bg.tool || bg.tool_fixed) return [];
+  const tools = appState.gameData?.tools || [];
+  if (/or choose your own/i.test(bg.tool)) return [...tools];
+  const found = [];
+  const add = (tool, at) => { if (!found.some((f) => f.tool === tool)) found.push({ tool, at }); };
+  for (const [category, list] of Object.entries(appState.gameData?.tool_categories || {})) {
+    const at = bg.tool.indexOf(category);
+    if (at !== -1) list.forEach((tool, i) => add(tool, at + i / 1000));
+  }
+  tools.forEach((tool) => { const at = bg.tool.indexOf(tool); if (at !== -1) add(tool, at); });
+  return found.sort((a, b) => a.at - b.at).map((f) => f.tool);
+}
+
+/** Herramienta que da el background: la fija, la única posible o la elegida en el selector */
+function backgroundToolFor(bg) {
+  if (!bg) return '';
+  if (bg.tool_fixed) return bg.tool_fixed;
+  const choices = backgroundToolChoices(bg);
+  if (choices.length === 1) return choices[0];
+  const chosen = document.getElementById('backgroundTool')?.value || '';
+  return choices.includes(chosen) ? chosen : '';
+}
+
+/**
+ * Rellena el selector de herramienta con las opciones del background actual y deja
+ * elegida `keep` si es una de ellas. Se oculta si no hay nada que elegir.
+ */
+function populateBackgroundToolOptions(keep) {
+  const select = document.getElementById('backgroundTool');
+  if (!select) return;
+  const bg = findBackground(document.getElementById('backgroundSelect')?.value);
+  const choices = backgroundToolChoices(bg);
+  select.innerHTML = '';
+  const empty = document.createElement('option');
+  empty.value = '';
+  empty.textContent = '— Elegir herramienta —';
+  select.appendChild(empty);
+  for (const tool of choices) {
+    const opt = document.createElement('option');
+    opt.value = tool;
+    opt.textContent = tool;
+    select.appendChild(opt);
+  }
+  select.value = choices.includes(keep) ? keep : '';
+  select.title = bg?.tool || '';
+  const label = select.closest('label');
+  if (label) label.hidden = choices.length < 2;
+}
+
+/**
  * Aplica el background: marca las skills fijas, el feat (si no hay que elegir) y la
  * herramienta fija. Lo que haya que elegir queda indicado en el panel de info.
  */
@@ -1082,6 +1143,7 @@ function applyBackground(name) {
   backgroundApplied.credits.forEach(c => addCredits(-Number(c)));
   Object.keys(backgroundApplied).forEach(k => { backgroundApplied[k] = []; });
 
+  populateBackgroundToolOptions(document.getElementById('backgroundTool')?.value || '');
   const bg = findBackground(name);
   if (bg) {
     const mark = (group, value, list) => {
@@ -1090,13 +1152,14 @@ function applyBackground(name) {
     };
     if (bg.skills_fixed) bg.skill_options.forEach(s => mark('Skill Proficiency', s, backgroundApplied.skills));
     if (bg.feat_options.length === 1) mark('Feats and Professions', bg.feat_options[0], backgroundApplied.feats);
-    if (bg.tool_fixed) mark('Tool Proficiencies', bg.tool_fixed, backgroundApplied.tools);
+    const tool = backgroundToolFor(bg);
+    if (tool) mark('Tool Proficiencies', tool, backgroundApplied.tools);
 
     // Equipo inicial elegido (A o B): objetos a Equipment, dinero a Credits
     const choice = document.getElementById('backgroundEquipment')?.value;
     const equipment = choice === 'A' ? bg.equipment_a : choice === 'B' ? bg.equipment_b : '';
     if (equipment) {
-      const { items, money } = parseBackgroundEquipment(equipment);
+      const { items, money } = parseBackgroundEquipment(equipment, tool);
       backgroundApplied.equipment = appendEquipmentLines(items);
       if (money && addCredits(money)) backgroundApplied.credits = [String(money)];
     }
@@ -1776,6 +1839,7 @@ function importCharacter(file) {
       }
 
       Object.keys(backgroundApplied).forEach(k => { backgroundApplied[k] = []; });
+      populateBackgroundToolOptions(data['Background Tool'] || '');
       renderBackgroundInfo();
       showToast('Personaje importado correctamente.');
       AutoCalc.recalc();

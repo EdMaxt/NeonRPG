@@ -113,6 +113,7 @@ Asumir un personaje de **Neon Odyssey** y generar una hoja de personaje en PDF, 
 - **Datos v0.2**: core traits de las 13 clases, armas (con Blast Pistol), *aspects* de los mundos, 43 Origin feats y herramientas.
 - **Backgrounds** (24): marcan las skills, el feat y la herramienta fijos. Al elegir el equipo inicial (A o B), los objetos se añaden a Equipment y el dinero a Credits.
 - **Equipo inicial de la clase**: selector *Class Equipment* con las opciones del libro (A/B, o A–D en Soldier). Igual que el del background: objetos a Equipment, dinero a Credits, y se deshace al cambiar de opción o de clase.
+- **Herramienta del background**: selector *Background Tool* cuando el background deja elegir ("Bypass Tools or Infiltrator's Kit", "one kind of Crafter's Tools"…). La herramienta elegida se marca en Tool Proficiencies y sustituye a "(same as above)" en el equipo A. Si la herramienta es fija o solo hay una posible, se marca sola y el selector no aparece.
 - **Expertise**, munición por ataque (**Ammo**) y **Credits**.
 - **Correcciones**: HP Max, AC según el tipo de armadura, auto-marcado de competencias por clase y exportar/importar JSON sin pérdidas.
 
@@ -166,6 +167,7 @@ Los tests cargan `index.html` y `static/app.js` en [jsdom](https://github.com/js
 - **Personajes completos**: los 6 pregens oficiales del VIP Playtest (Ko, Ophelia, Pixel, Pyke, Rett y Ziggy, nivel 3) se crean en la app y se comparan con su hoja oficial: salvaciones marcadas por la clase, HP, salvaciones, las 20 skills en el PDF, Passive Perception, AC e iniciativa. Las diferencias conocidas (rasgos de clase que la app no aplica y erratas de las hojas) están documentadas una a una en `tests/fixtures/pregens-v01.js`.
 - **Mapeo al PDF**: cada dato en su campo de la plantilla v0.2, y que ningún campo apunte a uno inexistente.
 - **Equipo inicial de la clase**: opciones por clase, formato del libro ("and $600", "choose X or Y"), deshacer al cambiar, convivencia con el equipo del background, persistencia e importación JSON sin duplicar.
+- **Herramienta del background**: opciones sacadas del texto del libro, marcar y desmarcar al cambiar, herramienta en el equipo A, persistencia e importación.
 - **Backgrounds**: auto-marcado, equipo A/B (objetos a Equipment, dinero a Credits), deshacer al cambiar y persistencia tras recargar.
 - **Features & Traits**: reparto entre las páginas 1 y 4, comprobado con el maquetado de pdf-lib.
 - **Vista previa del PDF**: se abre al generar, descarga con el nombre correcto, libera la URL al cerrar y se adapta a navegadores sin visor.

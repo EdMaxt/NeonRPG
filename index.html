@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Neon Odyssey — Character Sheet Generator</title>
-    <link rel="stylesheet" href="static/style.css?v=14">
+    <link rel="stylesheet" href="static/style.css?v=15">
     <link rel="icon" href="static/assets/Neon Rain in the Cyberpunk City.png" type="image/png">
 </head>
 <body>
@@ -85,6 +85,11 @@
                                 <option value="">— Elegir A o B —</option>
                                 <option value="A">Opción A (objetos + dinero)</option>
                                 <option value="B">Opción B (solo dinero)</option>
+                            </select>
+                        </label>
+                        <label hidden>Background Tool
+                            <select name="Background Tool" id="backgroundTool" title="Herramienta que da el background">
+                                <option value="">— Elegir herramienta —</option>
                             </select>
                         </label>
                         <div id="backgroundInfo" class="homeworld-info"></div>
@@ -335,6 +340,6 @@
 
     <!-- Scripts -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
-    <script src="static/app.js?v=16"></script>
+    <script src="static/app.js?v=17"></script>
 </body>
 </html>
