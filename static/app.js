@@ -420,6 +420,9 @@ function loadDraft() {
     }
 
     restoreBackgroundApplied(data[BACKGROUND_APPLIED_KEY]);
+    restoreClassApplied(data[CLASS_APPLIED_KEY]);
+    // Las opciones de equipo dependen de la clase: se crean ahora y se restaura la elegida
+    populateClassEquipmentOptions(data['Class Equipment'] || '');
 
     // Actualiza paneles dinámicos
     if (typeof updateSubclasses === 'function') updateSubclasses();
@@ -455,6 +458,7 @@ function saveDraft() {
 
   // Lo que marcó el background, para poder deshacerlo tras recargar la página
   data[BACKGROUND_APPLIED_KEY] = backgroundApplied;
+  data[CLASS_APPLIED_KEY] = classApplied;
 
   localStorage.setItem(appState.draftKey, JSON.stringify(data));
 }
@@ -488,6 +492,8 @@ function setupEventListeners() {
       const selectedClass = classSelect.value;
       applyClassProficiencies();
       if (selectedClass) applyCoreTraits(selectedClass);
+      populateClassEquipmentOptions(document.getElementById('classEquipment')?.value || '');
+      applyClassEquipment();
       AutoCalc.recalc();
       window.filterFeats();
     });
@@ -514,6 +520,8 @@ function setupEventListeners() {
   if (backgroundSelect) {
     backgroundSelect.addEventListener('change', () => applyBackground(backgroundSelect.value));
   }
+  const classEquipment = document.getElementById('classEquipment');
+  if (classEquipment) classEquipment.addEventListener('change', applyClassEquipment);
   const backgroundEquipment = document.getElementById('backgroundEquipment');
   if (backgroundEquipment) {
     backgroundEquipment.addEventListener('change', () => applyBackground(backgroundSelect?.value || ''));
@@ -994,9 +1002,18 @@ function parseBackgroundEquipment(text) {
   }
   parts.push(current);
 
+  // "Outrunner's Pack and $220" (sin coma antes del dinero) → dos partes
+  const split = parts.flatMap((p) => {
+    const m = p.match(/^(.*\S)\s+and\s+(\$\s*[\d,]+)\s*$/);
+    return m ? [m[1], m[2]] : [p];
+  });
+
   const items = [];
   let money = 0;
-  for (const raw of parts.map((p) => p.trim()).filter(Boolean)) {
+  for (const part of split) {
+    // "and $600" / "choose Artist's Supplies or …": el conector no forma parte del objeto
+    const raw = part.trim().replace(/^(and|choose)\s+/i, '');
+    if (!raw) continue;
     const cash = raw.match(/^\$\s*([\d,]+)$/);
     if (cash) money += Number(cash[1].replace(/,/g, ''));
     else items.push(raw.replace(/\s*\(same as above\)/i, ' (background tool)'));
@@ -1087,6 +1104,84 @@ function applyBackground(name) {
 
   renderBackgroundInfo();
   AutoCalc.recalc();
+  saveDraft();
+}
+
+// ============================================================
+// EQUIPO INICIAL DE LA CLASE (v0.2)
+// ============================================================
+
+/** Lo que volcó el equipo inicial de la clase, para deshacerlo al cambiar de clase u opción */
+const classApplied = { equipment: [], credits: [] };
+/** Clave del borrador donde se guarda classApplied (no es un campo del formulario) */
+const CLASS_APPLIED_KEY = '_classApplied';
+const CLASS_EQUIPMENT_LETTERS = ['A', 'B', 'C', 'D'];
+
+/** Restaura classApplied desde el borrador; si falta o no es válido, lo deja vacío */
+function restoreClassApplied(saved) {
+  Object.keys(classApplied).forEach((k) => {
+    const list = saved && Array.isArray(saved[k]) ? saved[k] : [];
+    classApplied[k] = list.filter((v) => typeof v === 'string');
+  });
+}
+
+/** Opciones de equipo inicial de una clase: [{ letter, text }] */
+function classEquipmentOptions(className) {
+  const traits = appState.coreTraits?.[className];
+  if (!traits) return [];
+  return CLASS_EQUIPMENT_LETTERS
+    .map((letter) => ({ letter, text: traits[`Starting_Equipment_${letter}`] }))
+    .filter((o) => o.text);
+}
+
+/**
+ * Rellena el selector de equipo inicial con las opciones de la clase actual
+ * y deja elegida `keep` si esa letra existe en la clase.
+ */
+function populateClassEquipmentOptions(keep) {
+  const select = document.getElementById('classEquipment');
+  if (!select) return;
+  const className = document.getElementById('classSelect')?.value || '';
+  const options = classEquipmentOptions(className);
+  select.innerHTML = '';
+  const empty = document.createElement('option');
+  empty.value = '';
+  empty.textContent = !className ? '— Seleccionar clase primero —' : `— Elegir ${options.map((o) => o.letter).join(', ')} —`;
+  select.appendChild(empty);
+  for (const { letter, text } of options) {
+    const { items } = parseBackgroundEquipment(text);
+    const opt = document.createElement('option');
+    opt.value = letter;
+    opt.textContent = `Opción ${letter} (${items.length ? 'objetos + dinero' : 'solo dinero'})`;
+    opt.title = text;
+    select.appendChild(opt);
+  }
+  select.value = options.some((o) => o.letter === keep) ? keep : '';
+  select.title = options.find((o) => o.letter === select.value)?.text
+    || 'Equipo inicial de la clase: los objetos van a Equipment y el dinero a Credits';
+}
+
+/**
+ * Vuelca a Equipment y Credits la opción de equipo inicial elegida para la clase,
+ * quitando antes lo que había puesto la opción o clase anterior.
+ */
+function applyClassEquipment() {
+  removeEquipmentLines(classApplied.equipment);
+  classApplied.credits.forEach((c) => addCredits(-Number(c)));
+  classApplied.equipment = [];
+  classApplied.credits = [];
+
+  const select = document.getElementById('classEquipment');
+  const className = document.getElementById('classSelect')?.value || '';
+  const option = classEquipmentOptions(className).find((o) => o.letter === select?.value);
+  if (option) {
+    const { items, money } = parseBackgroundEquipment(option.text);
+    classApplied.equipment = appendEquipmentLines(items);
+    if (money && addCredits(money)) classApplied.credits = [String(money)];
+  }
+  if (select) {
+    select.title = option?.text || 'Equipo inicial de la clase: los objetos van a Equipment y el dinero a Credits';
+  }
   saveDraft();
 }
 
@@ -1625,6 +1720,11 @@ function importCharacter(file) {
       }
 
       const form = document.getElementById('sheetForm');
+
+      // El equipo de la clase viene ya escrito en el JSON: el cambio de clase no debe volcarlo otra vez
+      Object.keys(classApplied).forEach(k => { classApplied[k] = []; });
+      const classEquipmentSel = document.getElementById('classEquipment');
+      if (classEquipmentSel) classEquipmentSel.value = '';
 
       // Clase y homeworld primero: regeneran subclases, skills y feats disponibles
       for (const key of ['Class', 'Homeworld']) {
